@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#11131b">
+  <meta name="description" content="Image Generator AI — أنشئ صوراً إبداعية بالذكاء الاصطناعي.">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <title>Image Generator AI</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Image Generator AI">
+        <span class="brand-mark">✦</span>
+        <span><b>Image Generator</b><small>AI STUDIO</small></span>
+      </a>
+      <span class="status"><i></i> مساحة الإبداع</span>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div class="eyebrow">استوديو الصور بالذكاء الاصطناعي</div>
+        <h1>حوّل خيالك <span>إلى صورة</span></h1>
+        <p>اكتب فكرتك، اختر الأسلوب، ودع الذكاء الاصطناعي يصنعها لك.</p>
+      </section>
+
+      <section class="workspace">
+        <div class="controls">
+          <label class="field-label" for="prompt">صف الصورة التي تريد إنشاءها</label>
+          <textarea id="prompt" maxlength="1200" placeholder="مثال: كوخ صغير وسط غابة خضراء عند شروق الشمس، ضباب خفيف وإضاءة سينمائية..." rows="5"></textarea>
+          <div class="field-foot"><span>اكتب وصفاً واضحاً بالتفاصيل</span><span id="char-count">0 / 1200</span></div>
+
+          <div class="options-grid">
+            <div>
+              <label class="field-label" for="style">أسلوب الصورة</label>
+              <select id="style">
+                <option value="realistic">واقعي احترافي</option>
+                <option value="3d">ثلاثي الأبعاد 3D</option>
+                <option value="illustration">رسم توضيحي</option>
+                <option value="watercolor">ألوان مائية</option>
+                <option value="anime">أنمي</option>
+                <option value="product">تصوير المنتجات</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="ratio">أبعاد الصورة</label>
+              <select id="ratio">
+                <option value="square">مربعة 1:1</option>
+                <option value="portrait">عمودية 3:4</option>
+                <option value="landscape">أفقية 4:3</option>
+              </select>
+            </div>
+          </div>
+
+          <button id="generate" class="generate-btn">
+            <span class="spark">✦</span><span id="button-label">إنشاء الصورة</span><span class="arrow">←</span>
+          </button>
+          <p class="privacy-note">تُرسل أوصاف الصور إلى خدمة التوليد لمعالجتها. لا تضع معلومات شخصية في الوصف.</p>
+        </div>
+
+        <div class="preview-panel">
+          <div class="preview-heading"><span>معاينة الصورة</span><span class="preview-tag">AI RESULT</span></div>
+          <div id="preview" class="preview">
+            <div class="empty-art">
+              <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+              <div class="art-center">✧</div>
+            </div>
+            <strong id="preview-title">صورتك ستظهر هنا</strong>
+            <p id="preview-hint">اكتب وصفك ثم اضغط على إنشاء الصورة</p>
+            <div id="loader" class="loader hidden"><span></span><span></span><span></span></div>
+          </div>
+          <div id="result-actions" class="result-actions hidden">
+            <a id="download" class="download-btn" download="image-generator-ai.png">تنزيل الصورة ↓</a>
+            <button id="new-image" class="secondary-btn">إنشاء صورة أخرى</button>
+          </div>
+          <div id="error" class="error hidden" role="alert"></div>
+        </div>
+      </section>
+
+      <section class="tips">
+        <div class="tip-icon">✦</div>
+        <div><b>نصيحة للحصول على نتيجة أفضل</b><p>اذكر الموضوع، المكان، الإضاءة، الألوان، وزاوية التصوير في وصفك.</p></div>
+      </section>
+    </main>
+    <footer><span>IMAGE GENERATOR AI</span><span>صُنع للإبداع</span></footer>
+  </div>
+  <script src="/app.js" defer></script>
+</body>
+</html>
