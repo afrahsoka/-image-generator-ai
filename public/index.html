@@ -29,6 +29,32 @@
 
       <section class="workspace">
         <div class="controls">
+          <div class="options-grid">
+            <div>
+              <label class="field-label" for="style">1. اختاري ستايل واحد</label>
+              <select id="style" required>
+                <option value="" selected disabled>اختاري ستايل واحد أولاً</option>
+                <option value="3d">🔒 3D — ثلاثي الأبعاد</option>
+                <option value="2d">🔒 2D — رسم مسطح</option>
+                <option value="realistic">🔒 Realistic — واقعي</option>
+                <option value="watercolor">🔒 Watercolor — ألوان مائية</option>
+                <option value="anime">🔒 Anime — أنمي</option>
+                <option value="product">🔒 Product — تصوير المنتجات</option>
+              </select>
+              <p class="lock-note" id="style-lock-note">🔒 الستايل غادي يبقى ثابت فهاد الصورة.</p>
+            </div>
+            <div>
+              <label class="field-label" for="aspect">أبعاد الصورة</label>
+              <select id="aspect">
+                <option value="1:1">مربع 1:1 — منشورات وPDF</option>
+                <option value="9:16">عمودي 9:16 — Reels وStories</option>
+                <option value="16:9">أفقي 16:9 — YouTube</option>
+                <option value="3:4">طولي 3:4 — صفحات وملصقات</option>
+              </select>
+            </div>
+          </div>
+          <p class="option-note">نحافظ على الصورة كاملة ونهيّئها للمقاس المختار بخلفية ممتدة ناعمة.</p>
+
           <div class="character-lock-card">
             <div class="section-title"><span>2. تثبيت الشخصية</span><span class="section-hint">اختياري</span></div>
             <div class="character-lock-row">
@@ -62,32 +88,6 @@
             <pre id="fixed-prompt" dir="auto">اختاري الستايل وكتبي وصف الصورة باش نشوفو النسخة المصححة هنا.</pre>
             <button id="copy-prompt" class="secondary-btn copy-prompt-btn" type="button">نسخ الـPrompt المصحح</button>
           </div>
-
-          <div class="options-grid">
-            <div>
-              <label class="field-label" for="style">1. اختاري ستايل واحد</label>
-              <select id="style" required>
-                <option value="" selected disabled>اختاري ستايل واحد أولاً</option>
-                <option value="3d">🔒 3D — ثلاثي الأبعاد</option>
-                <option value="2d">🔒 2D — رسم مسطح</option>
-                <option value="realistic">🔒 Realistic — واقعي</option>
-                <option value="watercolor">🔒 Watercolor — ألوان مائية</option>
-                <option value="anime">🔒 Anime — أنمي</option>
-                <option value="product">🔒 Product — تصوير المنتجات</option>
-              </select>
-              <p class="lock-note" id="style-lock-note">🔒 الستايل غادي يبقى ثابت فهاد الصورة.</p>
-            </div>
-            <div>
-              <label class="field-label" for="aspect">أبعاد الصورة</label>
-              <select id="aspect">
-                <option value="1:1">مربع 1:1 — منشورات وPDF</option>
-                <option value="9:16">عمودي 9:16 — Reels وStories</option>
-                <option value="16:9">أفقي 16:9 — YouTube</option>
-                <option value="3:4">طولي 3:4 — صفحات وملصقات</option>
-              </select>
-            </div>
-          </div>
-          <p class="option-note">نحافظ على الصورة كاملة ونهيّئها للمقاس المختار بخلفية ممتدة ناعمة.</p>
 
           <button id="generate" class="generate-btn" disabled>
             <span class="spark">✦</span><span id="button-label">5. إنشاء الصورة</span><span class="arrow">←</span>
