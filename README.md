@@ -13,7 +13,7 @@ An Arabic, mobile-first, installable PWA for text-to-image generation.
 3. Authenticate Wrangler with your Cloudflare account using `npx wrangler login`.
 4. Run `npm run dev`.
 
-The Worker uses the Cloudflare Workers AI binding configured in `wrangler.jsonc`.
+The Worker uses the Workers AI binding configured in `wrangler.jsonc`.
 
 ## Deploy
 Run `npm run deploy` only after connecting the intended Cloudflare account and confirming that the account is on the Free plan. This repository is separate from all previous projects.
@@ -23,5 +23,5 @@ Cloudflare documents a free Workers AI allocation of 10,000 Neurons per day. Act
 
 ## Important
 - Never put Cloudflare API tokens or secrets in frontend files or this repository.
-- The API endpoint validates prompt length and supported style/aspect-ratio values.
-- The app requires a Cloudflare Workers AI binding to generate real images; the interface alone does not provide inference.
+- The API validates prompt length and supported image styles.
+- Real image generation requires the Cloudflare Workers AI binding named `AI`; the interface alone does not provide inference.
