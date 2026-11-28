@@ -1,5 +1,5 @@
 const MODEL = "@cf/black-forest-labs/flux-1-schnell";
-const MAX_PROMPT_LENGTH = 1200;
+const MAX_PROMPT_LENGTH = 3000;
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -52,7 +52,10 @@ export default {
         return json({ error: "الوصف طويل جداً. اختصره إلى 1200 حرف." }, 400);
       }
 
-      const style = Object.hasOwn(STYLE_PROMPTS, body.style) ? body.style : "realistic";
+      if (typeof body.style !== "string" || !Object.hasOwn(STYLE_PROMPTS, body.style)) {
+        return json({ error: "اختار ستايل واحد قبل إنشاء الصورة." }, 400);
+      }
+      const style = body.style;
       const aspect = Object.hasOwn(ASPECT_PROMPTS, body.aspectRatio) ? body.aspectRatio : "1:1";
       const qualityGuidance = [
         "one clear primary subject, immediately readable silhouette and focal point",
