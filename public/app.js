@@ -1,6 +1,5 @@
 const promptEl = document.querySelector("#prompt");
 const styleEl = document.querySelector("#style");
-const ratioEl = document.querySelector("#ratio");
 const button = document.querySelector("#generate");
 const buttonLabel = document.querySelector("#button-label");
 const preview = document.querySelector("#preview");
@@ -43,7 +42,7 @@ async function generate() {
     const response = await fetch("/api/generate", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ prompt, style: styleEl.value, ratio: ratioEl.value })
+      body: JSON.stringify({ prompt, style: styleEl.value })
     });
 
     if (!response.ok) {
