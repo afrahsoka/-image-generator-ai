@@ -29,21 +29,53 @@
 
       <section class="workspace">
         <div class="controls">
-          <label class="field-label" for="prompt">صف الصورة التي تريد إنشاءها</label>
-          <textarea id="prompt" maxlength="1200" placeholder="مثال: كوخ صغير وسط غابة خضراء عند شروق الشمس، ضباب خفيف وإضاءة سينمائية..." rows="5"></textarea>
-          <div class="field-foot"><span>اكتب وصفاً واضحاً بالتفاصيل</span><span id="char-count">0 / 1200</span></div>
+          <div class="character-lock-card">
+            <div class="section-title"><span>2. تثبيت الشخصية</span><span class="section-hint">اختياري</span></div>
+            <div class="character-lock-row">
+              <div id="character-thumb" class="character-thumb"><span>♡</span></div>
+              <div class="character-info"><b id="character-status">ما كايناش شخصية محفوظة</b><small id="character-description">حمّلي صورة مرجعية باش نحفظوها فهاد الجهاز.</small></div>
+              <label class="upload-character-btn" for="character-upload">رفع صورة</label>
+              <input id="character-upload" type="file" accept="image/*" hidden>
+            </div>
+            <button id="unlock-character" class="text-btn hidden" type="button">إلغاء تثبيت الشخصية</button>
+            <p class="micro-note">الصورة كتتحفظ محلياً فهاد الجهاز. ملاحظة: النموذج الحالي كيعتمد على النص فقط، وما كيستعملش الصورة كمرجع بصري؛ تعليمات تثبيت الشخصية كتضاف للـPrompt.</p>
+          </div>
+
+          <div class="section-title prompt-section-title"><span>3. كتابة الوصف</span><span class="section-hint">اكتبي الفكرة ديالك</span></div>
+          <div class="library-wrap">
+            <div class="section-title small-title"><span>وصفات جاهزة للأطفال</span></div>
+            <div class="prompt-library">
+              <button type="button" class="prompt-chip" data-template="baby-fox">Baby Fox</button>
+              <button type="button" class="prompt-chip" data-template="white-rabbit">White Rabbit</button>
+              <button type="button" class="prompt-chip" data-template="tall-girl">Tall Girl</button>
+              <button type="button" class="prompt-chip" data-template="miss-berry">Miss Berry</button>
+              <button type="button" class="prompt-chip" data-template="villa">Villa</button>
+              <button type="button" class="prompt-chip" data-template="flower-garden">Flower Garden</button>
+            </div>
+          </div>
+          <label class="field-label" for="prompt">1. صف الصورة التي تريد إنشاءها</label>
+          <textarea id="prompt" maxlength="1200" placeholder="مثال: ثعلب صغير برتقالي جالس بجانب فطر أحمر في غابة سحرية..." rows="5"></textarea>
+          <div class="field-foot"><span>الطبيب الذكي كيراجع الوصف قبل التوليد</span><span id="char-count">0 / 1200</span></div>
+          <div id="doctor-warnings" class="doctor-warnings" aria-live="polite"></div>
+          <div class="fixed-prompt-card">
+            <div class="section-title"><span>4. الـPrompt المصحح</span><span class="section-hint">معاينة قبل التوليد</span></div>
+            <pre id="fixed-prompt" dir="auto">اختاري الستايل وكتبي وصف الصورة باش نشوفو النسخة المصححة هنا.</pre>
+            <button id="copy-prompt" class="secondary-btn copy-prompt-btn" type="button">نسخ الـPrompt المصحح</button>
+          </div>
 
           <div class="options-grid">
             <div>
               <label class="field-label" for="style">الستايل البصري</label>
-              <select id="style">
-                <option value="3d">3D — ثلاثي الأبعاد</option>
-                <option value="2d">2D — رسم مسطح</option>
-                <option value="realistic">Realistic — واقعي</option>
-                <option value="watercolor">Watercolor — ألوان مائية</option>
-                <option value="anime">Anime — أنمي</option>
-                <option value="product">Product — تصوير المنتجات</option>
+              <select id="style" required>
+                <option value="" selected disabled>اختاري ستايل واحد أولاً</option>
+                <option value="3d">🔒 3D — ثلاثي الأبعاد</option>
+                <option value="2d">🔒 2D — رسم مسطح</option>
+                <option value="realistic">🔒 Realistic — واقعي</option>
+                <option value="watercolor">🔒 Watercolor — ألوان مائية</option>
+                <option value="anime">🔒 Anime — أنمي</option>
+                <option value="product">🔒 Product — تصوير المنتجات</option>
               </select>
+              <p class="lock-note" id="style-lock-note">🔒 الستايل غادي يبقى ثابت فهاد الصورة.</p>
             </div>
             <div>
               <label class="field-label" for="aspect">أبعاد الصورة</label>
@@ -57,8 +89,8 @@
           </div>
           <p class="option-note">نحافظ على الصورة كاملة ونهيّئها للمقاس المختار بخلفية ممتدة ناعمة.</p>
 
-          <button id="generate" class="generate-btn">
-            <span class="spark">✦</span><span id="button-label">إنشاء الصورة</span><span class="arrow">←</span>
+          <button id="generate" class="generate-btn" disabled>
+            <span class="spark">✦</span><span id="button-label">5. إنشاء الصورة</span><span class="arrow">←</span>
           </button>
           <p class="privacy-note">تُرسل أوصاف الصور إلى خدمة التوليد لمعالجتها. لا تضع معلومات شخصية في الوصف.</p>
         </div>
@@ -78,6 +110,15 @@
             <a id="download" class="download-btn" download="image-generator-ai.jpg">تنزيل الصورة ↓</a>
             <button id="new-image" class="secondary-btn">إنشاء صورة أخرى</button>
           </div>
+          <section id="quality-card" class="quality-card hidden">
+            <div class="section-title"><span>6. تقييم جودة الـPrompt</span><span class="section-hint">تقديري · ماشي تحليل للصورة</span></div>
+            <div class="quality-grid">
+              <div><b id="anatomy-score">—/10</b><small>وضوح التشريح</small></div>
+              <div><b id="lighting-score">—/10</b><small>وصف الإضاءة</small></div>
+              <div><b id="style-score">—</b><small>ثبات الستايل</small></div>
+            </div>
+            <p id="improvement-tip" class="improvement-tip"></p>
+          </section>
           <div id="error" class="error hidden" role="alert"></div>
         </div>
       </section>
