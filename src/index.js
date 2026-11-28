@@ -12,6 +12,22 @@ function json(data, status = 200) {
   });
 }
 
+const STYLE_PROMPTS = {
+  "3d": "distinctive high-end 3D CGI character or scene, clearly dimensional geometry, rounded sculpted forms, realistic material response, soft global illumination, ambient occlusion, subtle contact shadows, polished professional 3D render; not a flat drawing",
+  "2d": "clean 2D flat vector illustration, crisp confident outlines, simple readable shapes, deliberately flat color fills, minimal cel shading, graphic composition, polished editorial children's illustration; absolutely no 3D rendering, no photorealism",
+  realistic: "photorealistic professional photography, physically plausible lighting, lifelike textures, natural color science, precise focus, realistic depth of field, fine detail; not cartoon, not illustration",
+  watercolor: "traditional watercolor painting on subtly textured cold-press paper, translucent pigment washes, soft layered brushwork, delicate color blooms, hand-painted edges, artistic illustration; not 3D, not vector",
+  anime: "original high-quality Japanese anime-inspired 2D artwork, expressive clean line art, carefully designed character features, controlled cel shading, painterly background, vibrant but balanced colors; not 3D, not photorealistic",
+  product: "premium commercial product photography, professional studio lighting, controlled reflections, accurate product materials, clean refined backdrop, crisp focus, luxury advertising art direction; photographic, not illustrated"
+};
+
+const ASPECT_PROMPTS = {
+  "1:1": "square 1:1 composition, centered subject with balanced space around it",
+  "9:16": "vertical portrait 9:16 composition, important subject centered, generous safe space above and below, designed for vertical mobile video",
+  "16:9": "wide landscape 16:9 composition, balanced horizontal scene, important subject near the center with room on both sides, designed for widescreen video",
+  "3:4": "portrait 3:4 composition, centered clear subject with balanced top and bottom spacing, suitable for a printed page"
+};
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -36,21 +52,19 @@ export default {
         return json({ error: "الوصف طويل جداً. اختصره إلى 1200 حرف." }, 400);
       }
 
-      const styles = ["realistic", "3d", "illustration", "watercolor", "anime", "product"];
-      const style = styles.includes(body.style) ? body.style : "realistic";
-      const styleText = {
-        realistic: "photorealistic, professional photography, rich natural detail",
-        "3d": "premium soft 3D render, refined materials, beautiful studio lighting",
-        illustration: "high quality digital illustration, polished composition",
-        watercolor: "delicate watercolor painting, artistic paper texture",
-        anime: "original anime-inspired illustration, clean expressive details",
-        product: "premium commercial product photography, clean studio setup"
-      }[style];
+      const style = Object.hasOwn(STYLE_PROMPTS, body.style) ? body.style : "realistic";
+      const aspect = Object.hasOwn(ASPECT_PROMPTS, body.aspectRatio) ? body.aspectRatio : "1:1";
+      const enhancedPrompt = [
+        prompt,
+        STYLE_PROMPTS[style],
+        ASPECT_PROMPTS[aspect],
+        "high visual clarity, coherent details, professional art direction, carefully composed image, no text, no watermark"
+      ].join(". ");
 
       try {
-        // FLUX.1 Schnell accepts prompt and steps; dimensions are fixed by the model.
+        // FLUX.1 Schnell supports prompt and steps (up to 8); keep 4 to limit free-tier usage.
         const result = await env.AI.run(MODEL, {
-          prompt: `${prompt}. Style: ${styleText}. High quality, carefully composed.`,
+          prompt: enhancedPrompt,
           steps: 4
         });
 
