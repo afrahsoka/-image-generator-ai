@@ -88,7 +88,7 @@ function getWarnings(prompt) {
   }
   const wordCount = prompt.trim() ? prompt.trim().split(/\s+/).length : 0;
   if (wordCount > 60) warnings.push({ type: "warning", text: "الوصف طويل بزاف (+60 كلمة). حيدي التكرار وخلي غير التفاصيل المهمة." });
-  const hasNegative = /\b(no|not|without|avoid|exclude|negative prompt)\b/i.test(prompt) || /بدون|بلا|لا يوجد/.test(prompt);
+  const hasNegative = /\b(no\s+text|no\s+watermark|without\s+text|without\s+watermark)\b/i.test(prompt) || /بدون\s+(نص|كتابة|علامة مائية)/.test(prompt);
   if (!hasNegative) warnings.push({ type: "info", text: "زدنا تلقائياً: no text, no watermark." });
   return { warnings, hasNegative, wordCount };
 }
@@ -98,7 +98,7 @@ function buildFixedPrompt() {
   const style = styleEl.value;
   if (!subject || !style) return "";
   const characterInstruction = lockedCharacter
-    ? "Keep the saved character identity consistent: same face, same outfit, same colors, same hairstyle or head covering, consistent proportions and correct anatomy."
+    ? "Keep the same character 100% consistent: same face, same outfit, same colors, same hairstyle or head covering, same defining details, consistent proportions and correct anatomy."
     : "";
   const negative = STYLE_LOCKS[style] + (getWarnings(subject).hasNegative ? "" : ", no text, no watermark");
   const composition = "Main subject clearly readable, centered composition, full body when showing a character, subject fills about 60% of the frame, balanced breathing room, uncluttered background.";
