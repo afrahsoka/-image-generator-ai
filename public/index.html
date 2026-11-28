@@ -33,17 +33,29 @@
           <textarea id="prompt" maxlength="1200" placeholder="مثال: كوخ صغير وسط غابة خضراء عند شروق الشمس، ضباب خفيف وإضاءة سينمائية..." rows="5"></textarea>
           <div class="field-foot"><span>اكتب وصفاً واضحاً بالتفاصيل</span><span id="char-count">0 / 1200</span></div>
 
-          <div>
-            <label class="field-label" for="style">أسلوب الصورة</label>
-            <select id="style">
-              <option value="realistic">واقعي احترافي</option>
-              <option value="3d">ثلاثي الأبعاد 3D</option>
-              <option value="illustration">رسم توضيحي</option>
-              <option value="watercolor">ألوان مائية</option>
-              <option value="anime">أنمي</option>
-              <option value="product">تصوير المنتجات</option>
-            </select>
+          <div class="options-grid">
+            <div>
+              <label class="field-label" for="style">الستايل البصري</label>
+              <select id="style">
+                <option value="3d">3D — ثلاثي الأبعاد</option>
+                <option value="2d">2D — رسم مسطح</option>
+                <option value="realistic">Realistic — واقعي</option>
+                <option value="watercolor">Watercolor — ألوان مائية</option>
+                <option value="anime">Anime — أنمي</option>
+                <option value="product">Product — تصوير المنتجات</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="aspect">أبعاد الصورة</label>
+              <select id="aspect">
+                <option value="1:1">مربع 1:1 — منشورات وPDF</option>
+                <option value="9:16">عمودي 9:16 — Reels وStories</option>
+                <option value="16:9">أفقي 16:9 — YouTube</option>
+                <option value="3:4">طولي 3:4 — صفحات وملصقات</option>
+              </select>
+            </div>
           </div>
+          <p class="option-note">نحافظ على الصورة كاملة ونهيّئها للمقاس المختار بخلفية ممتدة ناعمة.</p>
 
           <button id="generate" class="generate-btn">
             <span class="spark">✦</span><span id="button-label">إنشاء الصورة</span><span class="arrow">←</span>
