@@ -69,6 +69,31 @@ export default {
         qualityGuidance
       ].join(". ");
 
+      // Fail closed if the protection binding is unavailable: do not call the AI model unprotected.
+      if (!env.IMAGE_GENERATE_LIMITER) {
+        return json({ error: "حماية التوليد غير متاحة حالياً. حاول لاحقاً." }, 503);
+      }
+
+      const clientIp = request.headers.get("cf-connecting-ip") || "unknown";
+      try {
+        const { success } = await env.IMAGE_GENERATE_LIMITER.limit({ key: clientIp });
+        if (!success) {
+          return new Response(JSON.stringify({
+            error: "وصلت للحد المؤقت: 3 محاولات خلال دقيقة. انتظر قليلاً ثم حاول مجدداً."
+          }), {
+            status: 429,
+            headers: {
+              "content-type": "application/json; charset=utf-8",
+              "cache-control": "no-store",
+              "retry-after": "60",
+              "x-content-type-options": "nosniff"
+            }
+          });
+        }
+      } catch {
+        return json({ error: "تعذر التحقق من حدّ الاستعمال. لم يتم إرسال طلب التوليد." }, 503);
+      }
+
       try {
         // FLUX.1 Schnell supports prompt and steps (up to 8); keep 4 to limit free-tier usage.
         const result = await env.AI.run(MODEL, {
