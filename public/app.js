@@ -26,9 +26,7 @@ function setLoading(loading) {
   buttonLabel.textContent = loading ? "جارٍ إنشاء الصورة..." : "إنشاء الصورة";
   loader.classList.toggle("hidden", !loading);
   errorBox.classList.add("hidden");
-  actions.classList.add("hidden");
-  if (loading) {
-    clearPreviewImage();
+  if (loading && !currentUrl) {
     previewTitle.textContent = "نصنع صورتك الآن";
     previewHint.textContent = "قد يستغرق الأمر بعض الوقت";
   }
@@ -133,6 +131,7 @@ async function generate() {
     if (!generatedBlob.type.startsWith("image/")) throw new Error("استلمنا استجابة غير صالحة للصورة.");
 
     const outputBlob = await formatImage(generatedBlob, aspectEl.value);
+    clearPreviewImage();
     if (currentUrl) URL.revokeObjectURL(currentUrl);
     currentUrl = URL.createObjectURL(outputBlob);
 
@@ -148,7 +147,6 @@ async function generate() {
     const [outWidth, outHeight] = getOutputSize(aspectEl.value);
     previewHint.textContent = `${outWidth} × ${outHeight} px · ${aspectEl.value}`;
   } catch (error) {
-    clearPreviewImage();
     errorBox.textContent = error.message || "حدث خطأ غير متوقع.";
     errorBox.classList.remove("hidden");
     previewTitle.textContent = "لم يتم إنشاء الصورة";
