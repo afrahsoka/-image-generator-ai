@@ -38,12 +38,6 @@ export default {
 
       const styles = ["realistic", "3d", "illustration", "watercolor", "anime", "product"];
       const style = styles.includes(body.style) ? body.style : "realistic";
-      const ratios = {
-        square: [1024, 1024],
-        portrait: [768, 1024],
-        landscape: [1024, 768]
-      };
-      const [width, height] = ratios[body.ratio] || ratios.square;
       const styleText = {
         realistic: "photorealistic, professional photography, rich natural detail",
         "3d": "premium soft 3D render, refined materials, beautiful studio lighting",
@@ -54,33 +48,28 @@ export default {
       }[style];
 
       try {
-        const image = await env.AI.run(MODEL, {
+        // FLUX.1 Schnell accepts prompt and steps; dimensions are fixed by the model.
+        const result = await env.AI.run(MODEL, {
           prompt: `${prompt}. Style: ${styleText}. High quality, carefully composed.`,
-          width,
-          height,
-          num_steps: 4
+          steps: 4
         });
 
-        const headers = {
-          "content-type": "image/png",
-          "cache-control": "no-store",
-          "x-content-type-options": "nosniff"
-        };
+        if (!result || typeof result.image !== "string") {
+          return json({ error: "لم يرجع النموذج صورة قابلة للعرض. حاول مرة أخرى." }, 502);
+        }
 
-        if (image instanceof ReadableStream || image instanceof Uint8Array || image instanceof ArrayBuffer) {
-          return new Response(image, { headers });
-        }
-        if (image && image.image) {
-          const bytes = typeof image.image === "string"
-            ? Uint8Array.from(atob(image.image), c => c.charCodeAt(0))
-            : image.image;
-          return new Response(bytes, { headers });
-        }
-        return json({ error: "لم يرجع النموذج صورة قابلة للعرض. حاول مرة أخرى." }, 502);
-      } catch (error) {
+        const binary = atob(result.image);
+        const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
+        return new Response(bytes, {
+          headers: {
+            "content-type": "image/jpeg",
+            "cache-control": "no-store",
+            "x-content-type-options": "nosniff"
+          }
+        });
+      } catch {
         return json({
-          error: "تعذر توليد الصورة حالياً. قد تكون الحصة المجانية مستهلكة أو الخدمة غير متاحة.",
-          detail: "AI generation request failed"
+          error: "تعذر توليد الصورة حالياً. قد تكون الحصة المجانية مستهلكة أو الخدمة غير متاحة."
         }, 502);
       }
     }
