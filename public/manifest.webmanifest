@@ -1,0 +1,15 @@
+{
+  "name": "Image Generator AI",
+  "short_name": "Image AI",
+  "description": "Arabic AI image generation studio",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0e1017",
+  "theme_color": "#11131b",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
