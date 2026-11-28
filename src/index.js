@@ -13,7 +13,7 @@ function json(data, status = 200) {
 }
 
 const STYLE_PROMPTS = {
-  "3d": "distinctive high-end 3D CGI character or scene, clearly dimensional geometry, rounded sculpted forms, realistic material response, soft global illumination, ambient occlusion, subtle contact shadows, polished professional 3D render; not a flat drawing",
+  "3d": "Premium high-end 3D animated character render, fully dimensional sculpted geometry, beautifully rounded but anatomically coherent forms, realistic detailed fur strands and soft fluffy textures where applicable, physically based materials, subtle subsurface scattering, natural reflections, rich ambient occlusion, soft global illumination, realistic contact shadows, cinematic three-point lighting, carefully controlled highlights, strong foreground and background depth, professional character rendering, refined surface details, natural proportions, visually rich and polished 3D storybook aesthetic. The subject must look like a real three-dimensional object, not a flat illustration or a 2D cartoon.",
   "2d": "clean 2D flat vector illustration, crisp confident outlines, simple readable shapes, deliberately flat color fills, minimal cel shading, graphic composition, polished editorial children's illustration; absolutely no 3D rendering, no photorealism",
   realistic: "photorealistic professional photography, physically plausible lighting, lifelike textures, natural color science, precise focus, realistic depth of field, fine detail; not cartoon, not illustration",
   watercolor: "traditional watercolor painting on subtly textured cold-press paper, translucent pigment washes, soft layered brushwork, delicate color blooms, hand-painted edges, artistic illustration; not 3D, not vector",
