@@ -33,26 +33,16 @@
           <textarea id="prompt" maxlength="1200" placeholder="مثال: كوخ صغير وسط غابة خضراء عند شروق الشمس، ضباب خفيف وإضاءة سينمائية..." rows="5"></textarea>
           <div class="field-foot"><span>اكتب وصفاً واضحاً بالتفاصيل</span><span id="char-count">0 / 1200</span></div>
 
-          <div class="options-grid">
-            <div>
-              <label class="field-label" for="style">أسلوب الصورة</label>
-              <select id="style">
-                <option value="realistic">واقعي احترافي</option>
-                <option value="3d">ثلاثي الأبعاد 3D</option>
-                <option value="illustration">رسم توضيحي</option>
-                <option value="watercolor">ألوان مائية</option>
-                <option value="anime">أنمي</option>
-                <option value="product">تصوير المنتجات</option>
-              </select>
-            </div>
-            <div>
-              <label class="field-label" for="ratio">أبعاد الصورة</label>
-              <select id="ratio">
-                <option value="square">مربعة 1:1</option>
-                <option value="portrait">عمودية 3:4</option>
-                <option value="landscape">أفقية 4:3</option>
-              </select>
-            </div>
+          <div>
+            <label class="field-label" for="style">أسلوب الصورة</label>
+            <select id="style">
+              <option value="realistic">واقعي احترافي</option>
+              <option value="3d">ثلاثي الأبعاد 3D</option>
+              <option value="illustration">رسم توضيحي</option>
+              <option value="watercolor">ألوان مائية</option>
+              <option value="anime">أنمي</option>
+              <option value="product">تصوير المنتجات</option>
+            </select>
           </div>
 
           <button id="generate" class="generate-btn">
@@ -73,7 +63,7 @@
             <div id="loader" class="loader hidden"><span></span><span></span><span></span></div>
           </div>
           <div id="result-actions" class="result-actions hidden">
-            <a id="download" class="download-btn" download="image-generator-ai.png">تنزيل الصورة ↓</a>
+            <a id="download" class="download-btn" download="image-generator-ai.jpg">تنزيل الصورة ↓</a>
             <button id="new-image" class="secondary-btn">إنشاء صورة أخرى</button>
           </div>
           <div id="error" class="error hidden" role="alert"></div>
