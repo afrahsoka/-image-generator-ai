@@ -23,7 +23,7 @@ let lockedCharacter = null;
 const CHARACTER_STORAGE_KEY = "image-generator-ai-character-v1";
 
 const STYLE_LOCKS = {
-  "2d": "flat 2D vector illustration only, clean lines, simple flat colors, no 3D, no dimensional rendering, no realistic shadows, no photorealism",
+  "2d": "flat 2D vector illustration only, clean lines, simple flat colors, no 3D, no dimensional rendering, no shadows, no photorealism",
   "3d": "premium 3D animated character render only, soft sculpted 3D geometry, dimensional materials, soft global illumination, no 2D, no flat illustration, no vector art",
   realistic: "professional photograph, photorealism only, lifelike materials and natural camera detail, no cartoon, no illustration, no anime",
   watercolor: "traditional watercolor painting only, translucent pigment washes and textured paper, no 3D render, no photorealistic photography, no vector art",
@@ -100,7 +100,7 @@ function buildFixedPrompt() {
   const characterInstruction = lockedCharacter
     ? "Keep the same character 100% consistent: same face, same outfit, same colors, same hairstyle or head covering, same defining details, consistent proportions and correct anatomy."
     : "";
-  const negative = STYLE_LOCKS[style] + (getWarnings(subject).hasNegative ? "" : ", no text, no watermark");
+  const negative = getWarnings(subject).hasNegative ? "" : "no text, no watermark";
   const composition = "Main subject clearly readable, centered composition, full body when showing a character, subject fills about 60% of the frame, balanced breathing room, uncluttered background.";
   const lighting = "Soft balanced lighting, clear focal point, coherent perspective, refined details and clean edges.";
   return [subject, characterInstruction, STYLE_LOCKS[style], lighting, composition, negative].filter(Boolean).join("\n\n");
