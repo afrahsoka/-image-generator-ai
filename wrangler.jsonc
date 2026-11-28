@@ -5,6 +5,13 @@
   "compatibility_date": "2026-11-28",
   "workers_dev": true,
   "ai": { "binding": "AI" },
+  "ratelimits": [
+    {
+      "name": "IMAGE_GENERATE_LIMITER",
+      "namespace_id": "28112026",
+      "simple": { "limit": 3, "period": 60 }
+    }
+  ],
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
