@@ -54,11 +54,19 @@ export default {
 
       const style = Object.hasOwn(STYLE_PROMPTS, body.style) ? body.style : "realistic";
       const aspect = Object.hasOwn(ASPECT_PROMPTS, body.aspectRatio) ? body.aspectRatio : "1:1";
+      const qualityGuidance = [
+        "one clear primary subject, immediately readable silhouette and focal point",
+        "accurate subject proportions and coherent anatomy where applicable",
+        "consistent perspective, clean edges, controlled lighting and balanced contrast",
+        "intentional composition with enough breathing room around important details",
+        "high-quality finish with coherent fine details, no duplicated features, no accidental distortions",
+        "no captions, no lettering, no logo, no watermark"
+      ].join(", ");
       const enhancedPrompt = [
         prompt,
         STYLE_PROMPTS[style],
         ASPECT_PROMPTS[aspect],
-        "high visual clarity, coherent details, professional art direction, carefully composed image, no text, no watermark"
+        qualityGuidance
       ].join(". ");
 
       try {
