@@ -15,6 +15,11 @@ promptEl.addEventListener("input", () => {
   document.querySelector("#char-count").textContent = promptEl.value.length + " / 1200";
 });
 
+function clearPreviewImage() {
+  preview.querySelector("img")?.remove();
+  preview.classList.remove("has-image");
+}
+
 function setLoading(loading) {
   button.disabled = loading;
   buttonLabel.textContent = loading ? "جارٍ إنشاء الصورة..." : "إنشاء الصورة";
@@ -22,7 +27,7 @@ function setLoading(loading) {
   errorBox.classList.add("hidden");
   actions.classList.add("hidden");
   if (loading) {
-    preview.classList.remove("has-image");
+    clearPreviewImage();
     previewTitle.textContent = "نصنع صورتك الآن";
     previewHint.textContent = "قد يستغرق الأمر بعض الوقت";
   }
@@ -59,16 +64,16 @@ async function generate() {
     const image = document.createElement("img");
     image.src = currentUrl;
     image.alt = prompt;
-    preview.replaceChildren(image);
+    preview.append(image);
     preview.classList.add("has-image");
     actions.classList.remove("hidden");
     download.href = currentUrl;
     previewTitle.textContent = "تم إنشاء الصورة";
     previewHint.textContent = "";
   } catch (error) {
+    clearPreviewImage();
     errorBox.textContent = error.message || "حدث خطأ غير متوقع.";
     errorBox.classList.remove("hidden");
-    preview.classList.remove("has-image");
     previewTitle.textContent = "لم يتم إنشاء الصورة";
     previewHint.textContent = "تحقق من الاتصال ثم حاول مرة أخرى";
   } finally {
@@ -80,6 +85,9 @@ button.addEventListener("click", generate);
 document.querySelector("#new-image").addEventListener("click", () => {
   promptEl.focus();
   window.scrollTo({ top: 0, behavior: "smooth" });
+});
+window.addEventListener("pagehide", () => {
+  if (currentUrl) URL.revokeObjectURL(currentUrl);
 });
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
