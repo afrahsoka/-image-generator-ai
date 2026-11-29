@@ -237,6 +237,9 @@ export default {
       if (env.MODEL_TEST_ENABLED !== "true" || !env.MODEL_TEST_KEY) {
         return json({ error: "The Klein test generator is not enabled yet." }, 503);
       }
+      if (request.headers.get("x-model-test-key") !== env.MODEL_TEST_KEY) {
+        return json({ error: "Enter the private test key to use this isolated generator." }, 401);
+      }
 
       const aspect = Object.hasOwn(ASPECT_PROMPTS, body.aspectRatio) ? body.aspectRatio : "1:1";
       const resolution = body.resolution === "high" ? "high" : "standard";
