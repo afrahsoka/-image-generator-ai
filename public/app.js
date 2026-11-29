@@ -11,6 +11,8 @@ const errorBox = document.querySelector("#error");
 const actions = document.querySelector("#result-actions");
 const download = document.querySelector("#download");
 const fixedPromptEl = document.querySelector("#fixed-prompt");
+const originalPromptEl = document.querySelector("#original-prompt");
+const translationStatus = document.querySelector("#translation-status");
 const warningsEl = document.querySelector("#doctor-warnings");
 const qualityCard = document.querySelector("#quality-card");
 const characterUpload = document.querySelector("#character-upload");
@@ -18,17 +20,20 @@ const characterThumb = document.querySelector("#character-thumb");
 const characterStatus = document.querySelector("#character-status");
 const characterDescription = document.querySelector("#character-description");
 const unlockCharacter = document.querySelector("#unlock-character");
+
 let currentUrl = null;
 let lockedCharacter = null;
+let preparedPrompt = null;
+let preparing = false;
 const CHARACTER_STORAGE_KEY = "image-generator-ai-character-v1";
 
 const STYLE_LOCKS = {
-  "2d": "flat 2D vector illustration only, clean lines, simple flat colors, no 3D, no dimensional rendering, no shadows, no photorealism",
-  "3d": "premium 3D animated character render only, soft sculpted 3D geometry, dimensional materials, soft global illumination, no 2D, no flat illustration, no vector art",
-  realistic: "professional photograph, photorealism only, lifelike materials and natural camera detail, no cartoon, no illustration, no anime",
-  watercolor: "traditional watercolor painting only, translucent pigment washes and textured paper, no 3D render, no photorealistic photography, no vector art",
-  anime: "2D anime artwork only, clean expressive line art and controlled cel shading, no 3D render, no photorealistic photography",
-  product: "professional commercial product photograph only, realistic studio photography, no cartoon, no illustration, no 3D character render"
+  "2d": "Flat 2D vector illustration only, clean lines, simple flat colors, no 3D, no dimensional rendering, no shadows, no photorealism.",
+  "3d": "Premium 3D animated character render only, soft sculpted 3D geometry, dimensional materials, soft global illumination, no 2D, no flat illustration, no vector art.",
+  realistic: "Professional photograph, photorealism only, lifelike materials and natural camera detail, no cartoon, no illustration, no anime.",
+  watercolor: "Traditional watercolor painting only, translucent pigment washes and textured paper, no 3D render, no photorealistic photography, no vector art.",
+  anime: "2D anime artwork only, clean expressive line art and controlled cel shading, no 3D render, no photorealistic photography.",
+  product: "Professional commercial product photograph only, realistic studio photography, no cartoon, no illustration, no 3D character render."
 };
 
 const PROMPT_TEMPLATES = {
@@ -64,17 +69,11 @@ const STYLE_LABELS = {
   realistic: "Photorealistic",
   watercolor: "Watercolor",
   anime: "Anime 2D",
-  product: "Product Photo"
+  product: "Product Photography"
 };
 
-function getOutputSize(ratio) {
-  const sizes = {
-    "1:1": [1024, 1024],
-    "9:16": [576, 1024],
-    "16:9": [1024, 576],
-    "3:4": [768, 1024]
-  };
-  return sizes[ratio] || sizes["1:1"];
+function hasArabic(text) {
+  return /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(text);
 }
 
 function getWarnings(prompt) {
@@ -83,27 +82,75 @@ function getWarnings(prompt) {
   const has2d = /\b2d\b|flat vector|flat illustration/i.test(prompt);
   const hasIllustration = /\billustration\b|\bdrawing\b|\bvector\b/i.test(prompt);
   const hasRealistic = /\brealistic\b|\bphotorealistic\b|\bphotograph\b|\bphoto\b/i.test(prompt);
-  if ((has3d && (hasIllustration || has2d)) || (has2d && hasRealistic)) {
-    warnings.push({ type: "danger", text: "خلطتي بين 2D و3D أو بين الرسم والواقعية. اختاري ستايل واحد وخلي الوصف تابع ليه." });
+  if ((has3d && hasIllustration) || (has2d && hasRealistic)) {
+    warnings.push({ type: "danger", text: "You mixed 2D and 3D" });
   }
   const wordCount = prompt.trim() ? prompt.trim().split(/\s+/).length : 0;
-  if (wordCount > 60) warnings.push({ type: "warning", text: "الوصف طويل بزاف (+60 كلمة). حيدي التكرار وخلي غير التفاصيل المهمة." });
-  const hasNegative = /\b(no\s+text|no\s+watermark|without\s+text|without\s+watermark)\b/i.test(prompt) || /بدون\s+(نص|كتابة|علامة مائية)/.test(prompt);
-  if (!hasNegative) warnings.push({ type: "info", text: "زدنا تلقائياً: no text, no watermark." });
-  return { warnings, hasNegative, wordCount };
+  if (wordCount > 60) warnings.push({ type: "warning", text: "Prompt too long" });
+  return { warnings, wordCount };
 }
 
-function buildFixedPrompt() {
-  const subject = promptEl.value.trim();
+function getPromptKey() {
+  return [promptEl.value.trim(), styleEl.value, aspectEl.value, lockedCharacter ? "locked" : "unlocked"].join("|");
+}
+
+function renderPromptPreview(prepared) {
+  originalPromptEl.textContent = prepared.originalPrompt || promptEl.value.trim() || "Your original prompt will appear here.";
+  fixedPromptEl.textContent = prepared.finalPrompt || "Choose a style and enter a prompt to preview the final English prompt.";
+}
+
+async function preparePrompt(force = false) {
+  const prompt = promptEl.value.trim();
   const style = styleEl.value;
-  if (!subject || !style) return "";
-  const characterInstruction = lockedCharacter
-    ? "Keep the same character 100% consistent: same face, same outfit, same colors, same hairstyle or head covering, same defining details, consistent proportions and correct anatomy."
-    : "";
-  const negative = getWarnings(subject).hasNegative ? "" : "no text, no watermark";
-  const composition = "Main subject clearly readable, centered composition, full body when showing a character, subject fills about 60% of the frame, balanced breathing room, uncluttered background.";
-  const lighting = "Soft balanced lighting, clear focal point, coherent perspective, refined details and clean edges.";
-  return [subject, characterInstruction, STYLE_LOCKS[style], lighting, composition, negative].filter(Boolean).join("\n\n");
+  if (!prompt || !style || prompt.length < 3) {
+    preparedPrompt = null;
+    renderPromptPreview({ originalPrompt: prompt, finalPrompt: "" });
+    updateGenerateState();
+    return null;
+  }
+
+  const key = getPromptKey();
+  if (!force && preparedPrompt?.key === key) return preparedPrompt;
+  if (preparing) return null;
+
+  preparing = true;
+  translationStatus.textContent = hasArabic(prompt) ? "Translating Arabic to English..." : "Preparing English prompt...";
+  fixedPromptEl.textContent = "Preparing your final English prompt...";
+  updateGenerateState();
+
+  try {
+    const response = await fetch("/api/prepare", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        prompt,
+        style,
+        aspectRatio: aspectEl.value,
+        characterLocked: Boolean(lockedCharacter)
+      })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Could not prepare the prompt.");
+    preparedPrompt = { ...data, key };
+    renderPromptPreview(preparedPrompt);
+    translationStatus.textContent = hasArabic(prompt) ? "Arabic translated to English. Review the final prompt below." : "English prompt ready. Review it below.";
+    return preparedPrompt;
+  } catch (error) {
+    preparedPrompt = null;
+    fixedPromptEl.textContent = "The final English prompt could not be prepared.";
+    translationStatus.textContent = "Prompt preparation failed.";
+    errorBox.textContent = error.message || "Could not prepare the prompt.";
+    errorBox.classList.remove("hidden");
+    return null;
+  } finally {
+    preparing = false;
+    updateGenerateState();
+  }
+}
+
+function updateGenerateState() {
+  const valid = Boolean(promptEl.value.trim().length >= 3 && styleEl.value && preparedPrompt?.key === getPromptKey());
+  button.disabled = !valid || button.dataset.loading === "true" || preparing;
 }
 
 function updatePromptDoctor() {
@@ -117,9 +164,13 @@ function updatePromptDoctor() {
     row.textContent = item.text;
     warningsEl.append(row);
   });
-  const fixed = buildFixedPrompt();
-  fixedPromptEl.textContent = fixed || "اختاري الستايل وكتبي وصف الصورة باش نشوفو النسخة المصححة هنا.";
-  button.disabled = !styleEl.value || prompt.length < 3 || button.dataset.loading === "true";
+  originalPromptEl.textContent = prompt || "Your original prompt will appear here.";
+  if (!prompt || !styleEl.value) fixedPromptEl.textContent = "Choose a style and enter a prompt to preview the final English prompt.";
+  if (preparedPrompt?.key !== getPromptKey()) {
+    preparedPrompt = null;
+    translationStatus.textContent = hasArabic(prompt) ? "Arabic detected. The prompt will be translated automatically." : "Your English prompt will be prepared automatically.";
+  }
+  updateGenerateState();
 }
 
 function clearPreviewImage() {
@@ -129,50 +180,13 @@ function clearPreviewImage() {
 
 function setLoading(loading) {
   button.dataset.loading = loading ? "true" : "false";
-  button.disabled = loading || !styleEl.value || promptEl.value.trim().length < 3;
-  buttonLabel.textContent = loading ? "جارٍ إنشاء الصورة..." : "5. إنشاء الصورة";
+  updateGenerateState();
+  buttonLabel.textContent = loading ? "Generating image..." : "Generate Image";
   loader.classList.toggle("hidden", !loading);
   errorBox.classList.add("hidden");
   if (loading && !currentUrl) {
-    previewTitle.textContent = "نصنع صورتك الآن";
-    previewHint.textContent = "قد يستغرق الأمر بعض الوقت";
-  }
-}
-
-async function formatImage(blob, ratio) {
-  const sourceUrl = URL.createObjectURL(blob);
-  try {
-    const image = new Image();
-    image.src = sourceUrl;
-    await image.decode();
-    const [width, height] = getOutputSize(ratio);
-    const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = height;
-    const context = canvas.getContext("2d");
-    if (!context) throw new Error("تعذر تجهيز مقاس الصورة على هذا الجهاز.");
-    context.fillStyle = "#171923";
-    context.fillRect(0, 0, width, height);
-    const coverScale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
-    const coverWidth = image.naturalWidth * coverScale;
-    const coverHeight = image.naturalHeight * coverScale;
-    context.save();
-    context.filter = "blur(24px) brightness(0.72)";
-    context.drawImage(image, (width - coverWidth) / 2 - 28, (height - coverHeight) / 2 - 28, coverWidth + 56, coverHeight + 56);
-    context.restore();
-    const containScale = Math.min(width / image.naturalWidth, height / image.naturalHeight) * 0.96;
-    const foregroundWidth = image.naturalWidth * containScale;
-    const foregroundHeight = image.naturalHeight * containScale;
-    context.save();
-    context.shadowColor = "rgba(0,0,0,.24)";
-    context.shadowBlur = 18;
-    context.drawImage(image, (width - foregroundWidth) / 2, (height - foregroundHeight) / 2, foregroundWidth, foregroundHeight);
-    context.restore();
-    return await new Promise((resolve, reject) => {
-      canvas.toBlob(result => result ? resolve(result) : reject(new Error("تعذر حفظ الصورة بالمقاس المختار.")), "image/jpeg", 0.94);
-    });
-  } finally {
-    URL.revokeObjectURL(sourceUrl);
+    previewTitle.textContent = "Creating your image";
+    previewHint.textContent = "This may take a little while.";
   }
 }
 
@@ -184,10 +198,10 @@ function calculatePromptScore(prompt, style) {
   const lighting = Math.min(10, 6 + (lightingTerms.test(prompt) ? 2 : 0) + (/\b(soft|balanced|natural|cinematic)\b/i.test(prompt) ? 1 : 0) + (wordCount >= 12 ? 1 : 0));
   const { warnings } = getWarnings(prompt);
   const consistency = warnings.some(w => w.type === "danger") ? 5 : 9;
-  let tip = "الوصف متوازن؛ زيدي تفصيلاً واحداً عن تعبير الشخصية أو مكانها إذا احتجتي.";
-  if (anatomy < 8) tip = "زيدي وصفاً واضحاً للشخصية، الجسم، والملامح باش يتحسن وضوح التشريح.";
-  else if (lighting < 8) tip = "حددي نوع الإضاءة، مثلاً ضوء صباح ناعم أو إضاءة استوديو متوازنة.";
-  else if (consistency < 8) tip = "حيدي كلمات الستايل المتعارضة وخلي اختيار واحد فقط.";
+  let tip = "Your prompt is balanced. Add one detail about the character's expression or setting if needed.";
+  if (anatomy < 8) tip = "Describe the subject, body, and facial features more clearly to improve anatomy.";
+  else if (lighting < 8) tip = "Specify the lighting, such as soft morning light or balanced studio lighting.";
+  else if (consistency < 8) tip = "Remove conflicting style terms and keep one visual style.";
   return { anatomy, lighting, consistency, label: STYLE_LABELS[style] || style, tip };
 }
 
@@ -196,63 +210,60 @@ function showQualityScore(prompt, style) {
   document.querySelector("#anatomy-score").textContent = score.anatomy + "/10";
   document.querySelector("#lighting-score").textContent = score.lighting + "/10";
   document.querySelector("#style-score").textContent = score.label;
-  document.querySelector("#improvement-tip").textContent = "نصيحة: " + score.tip;
+  document.querySelector("#improvement-tip").textContent = "Tip: " + score.tip;
   qualityCard.classList.remove("hidden");
 }
 
 async function generate() {
-  const prompt = promptEl.value.trim();
-  const style = styleEl.value;
-  if (!style) {
-    errorBox.textContent = "اختاري ستايل واحد قبل إنشاء الصورة.";
+  let prepared = preparedPrompt?.key === getPromptKey() ? preparedPrompt : await preparePrompt();
+  if (!prepared) return;
+
+  if (hasArabic(prepared.englishSubject)) {
+    errorBox.textContent = "Arabic text is still present. The image model will not receive this prompt.";
     errorBox.classList.remove("hidden");
-    styleEl.focus();
-    return;
-  }
-  if (prompt.length < 3) {
-    errorBox.textContent = "اكتبي وصف الصورة قبل البدء.";
-    errorBox.classList.remove("hidden");
-    promptEl.focus();
     return;
   }
 
-  const fixedPrompt = buildFixedPrompt();
   setLoading(true);
   qualityCard.classList.add("hidden");
   try {
     const response = await fetch("/api/generate", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ prompt: fixedPrompt, style, aspectRatio: aspectEl.value })
+      body: JSON.stringify({
+        englishSubject: prepared.englishSubject,
+        style: styleEl.value,
+        aspectRatio: aspectEl.value,
+        characterLocked: Boolean(lockedCharacter)
+      })
     });
     if (!response.ok) {
-      let message = "تعذر إنشاء الصورة. حاول مرة أخرى.";
+      let message = "Could not generate the image. Please try again.";
       try { message = (await response.json()).error || message; } catch {}
       throw new Error(message);
     }
+
     const generatedBlob = await response.blob();
-    if (!generatedBlob.type.startsWith("image/")) throw new Error("استلمنا استجابة غير صالحة للصورة.");
-    const outputBlob = await formatImage(generatedBlob, aspectEl.value);
+    if (!generatedBlob.type.startsWith("image/")) throw new Error("The server returned an invalid image.");
     clearPreviewImage();
     if (currentUrl) URL.revokeObjectURL(currentUrl);
-    currentUrl = URL.createObjectURL(outputBlob);
+    currentUrl = URL.createObjectURL(generatedBlob);
     const image = document.createElement("img");
     image.src = currentUrl;
-    image.alt = prompt;
+    image.alt = prepared.englishSubject;
     preview.append(image);
     preview.classList.add("has-image");
     actions.classList.remove("hidden");
     download.href = currentUrl;
-    download.download = "image-generator-ai-" + aspectEl.value.replace(":", "x") + ".jpg";
-    previewTitle.textContent = "تم إنشاء الصورة";
-    const [outWidth, outHeight] = getOutputSize(aspectEl.value);
-    previewHint.textContent = outWidth + " × " + outHeight + " px · " + aspectEl.value;
-    showQualityScore(prompt, style);
+    download.download = "image-generator-ai.jpg";
+    previewTitle.textContent = "Image created";
+    previewHint.textContent = "Original generated image · no blurred extension or added border";
+    showQualityScore(prepared.englishSubject, styleEl.value);
   } catch (error) {
-    errorBox.textContent = error.message || "حدث خطأ غير متوقع.";
+    errorBox.textContent = error.message || "An unexpected error occurred.";
     errorBox.classList.remove("hidden");
-    previewTitle.textContent = "لم يتم إنشاء الصورة";
-    previewHint.textContent = "تحقق من الاتصال ثم حاول مرة أخرى";
+    previewTitle.textContent = "Image was not created";
+    previewHint.textContent = "Check your connection and try again.";
   } finally {
     setLoading(false);
   }
@@ -264,17 +275,17 @@ function renderCharacter() {
     const placeholder = document.createElement("span");
     placeholder.textContent = "♡";
     characterThumb.append(placeholder);
-    characterStatus.textContent = "ما كايناش شخصية محفوظة";
-    characterDescription.textContent = "حمّلي صورة مرجعية باش نحفظوها فهاد الجهاز.";
+    characterStatus.textContent = "No saved character";
+    characterDescription.textContent = "Upload a reference image to save it on this device.";
     unlockCharacter.classList.add("hidden");
     return;
   }
   const image = document.createElement("img");
   image.src = lockedCharacter;
-  image.alt = "صورة الشخصية المحفوظة";
+  image.alt = "Saved character reference";
   characterThumb.replaceChildren(image);
-  characterStatus.textContent = "🔒 Character Locked";
-  characterDescription.textContent = "الصورة محفوظة فهاد الجهاز وغادي نضيفو تعليمات الثبات للـPrompt.";
+  characterStatus.textContent = "Character Locked";
+  characterDescription.textContent = "Saved on this device. Strong consistency instructions will be added to the prompt.";
   unlockCharacter.classList.remove("hidden");
 }
 
@@ -305,10 +316,12 @@ characterUpload.addEventListener("change", async () => {
     const compressed = canvas.toDataURL("image/jpeg", 0.78);
     localStorage.setItem(CHARACTER_STORAGE_KEY, compressed);
     lockedCharacter = compressed;
+    preparedPrompt = null;
     renderCharacter();
     updatePromptDoctor();
+    preparePrompt();
   } catch {
-    errorBox.textContent = "ما قدرناش نحفظو الصورة. جربي صورة أصغر أو صيغة JPG.";
+    errorBox.textContent = "Could not save the image. Try a smaller JPG or PNG image.";
     errorBox.classList.remove("hidden");
   } finally {
     characterUpload.value = "";
@@ -318,8 +331,10 @@ characterUpload.addEventListener("change", async () => {
 unlockCharacter.addEventListener("click", () => {
   try { localStorage.removeItem(CHARACTER_STORAGE_KEY); } catch {}
   lockedCharacter = null;
+  preparedPrompt = null;
   renderCharacter();
   updatePromptDoctor();
+  preparePrompt();
 });
 
 document.querySelectorAll(".prompt-chip").forEach(chip => {
@@ -328,31 +343,40 @@ document.querySelectorAll(".prompt-chip").forEach(chip => {
     if (!template) return;
     styleEl.value = template.style;
     promptEl.value = template.prompt;
+    preparedPrompt = null;
     updatePromptDoctor();
+    preparePrompt();
     promptEl.focus();
   });
 });
 
 document.querySelector("#copy-prompt").addEventListener("click", async () => {
-  const text = buildFixedPrompt();
-  if (!text) {
-    errorBox.textContent = "اختاري الستايل وكتبي الوصف أولاً.";
-    errorBox.classList.remove("hidden");
-    return;
-  }
+  const prepared = preparedPrompt?.key === getPromptKey() ? preparedPrompt : await preparePrompt();
+  if (!prepared) return;
   try {
-    await navigator.clipboard.writeText(text);
-    document.querySelector("#copy-prompt").textContent = "تم نسخ الـPrompt ✓";
-    setTimeout(() => { document.querySelector("#copy-prompt").textContent = "نسخ الـPrompt المصحح"; }, 1800);
+    await navigator.clipboard.writeText(prepared.finalPrompt);
+    document.querySelector("#copy-prompt").textContent = "Copied final prompt ✓";
+    setTimeout(() => { document.querySelector("#copy-prompt").textContent = "Copy Final English Prompt"; }, 1800);
   } catch {
-    errorBox.textContent = "النسخ غير متاح في هاد المتصفح. حددي النص من صندوق المعاينة ونسخيه.";
+    errorBox.textContent = "Clipboard access is unavailable. Select and copy the prompt from the preview box.";
     errorBox.classList.remove("hidden");
   }
 });
 
-promptEl.addEventListener("input", updatePromptDoctor);
-styleEl.addEventListener("change", updatePromptDoctor);
-aspectEl.addEventListener("change", updatePromptDoctor);
+promptEl.addEventListener("input", () => {
+  updatePromptDoctor();
+});
+promptEl.addEventListener("blur", () => preparePrompt());
+styleEl.addEventListener("change", () => {
+  preparedPrompt = null;
+  updatePromptDoctor();
+  preparePrompt();
+});
+aspectEl.addEventListener("change", () => {
+  preparedPrompt = null;
+  updatePromptDoctor();
+  preparePrompt();
+});
 button.addEventListener("click", generate);
 document.querySelector("#new-image").addEventListener("click", () => {
   promptEl.focus();
@@ -361,8 +385,10 @@ document.querySelector("#new-image").addEventListener("click", () => {
 window.addEventListener("pagehide", () => {
   if (currentUrl) URL.revokeObjectURL(currentUrl);
 });
+
 loadSavedCharacter();
 updatePromptDoctor();
+if (promptEl.value.trim() && styleEl.value) preparePrompt();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
 }
