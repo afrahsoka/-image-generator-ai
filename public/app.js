@@ -2,6 +2,7 @@ const promptEl = document.querySelector("#prompt");
 const styleEl = document.querySelector("#style");
 const aspectEl = document.querySelector("#aspect");
 const resolutionEl = document.querySelector("#resolution");
+const testAccessKeyEl = document.querySelector("#test-access-key");
 const button = document.querySelector("#generate");
 const buttonLabel = document.querySelector("#button-label");
 const preview = document.querySelector("#preview");
@@ -161,7 +162,7 @@ async function preparePrompt(force = false) {
 }
 
 function updateGenerateState() {
-  const valid = Boolean(promptEl.value.trim().length >= 3 && styleEl.value);
+  const valid = Boolean(promptEl.value.trim().length >= 3 && styleEl.value && testAccessKeyEl.value.trim().length >= 16);
   button.disabled = !valid || button.dataset.loading === "true" || preparing;
 }
 
@@ -242,7 +243,7 @@ async function generate() {
   try {
     const response = await fetch("/api/generate", {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { "content-type": "application/json", "x-model-test-key": testAccessKeyEl.value.trim() },
       body: JSON.stringify({
         englishSubject: prepared.englishSubject,
         style: styleEl.value,
@@ -396,6 +397,7 @@ resolutionEl.addEventListener("change", () => {
   updatePromptDoctor();
   preparePrompt();
 });
+testAccessKeyEl.addEventListener("input", updateGenerateState);
 button.addEventListener("click", generate);
 document.querySelector("#new-image").addEventListener("click", () => {
   promptEl.focus();
