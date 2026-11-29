@@ -238,7 +238,7 @@ export default {
       }
 
       if (env.MODEL_TEST_ENABLED !== "true" || !env.MODEL_TEST_KEY) {
-        return json({ error: "The Klein test generator is not enabled yet." }, 503);
+        return json({ error: "The isolated model test generator is not enabled yet." }, 503);
       }
       if (request.headers.get("x-model-test-key") !== env.MODEL_TEST_KEY) {
         return json({ error: "Enter the private test key to use this isolated generator." }, 401);
