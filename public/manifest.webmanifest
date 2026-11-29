@@ -1,9 +1,9 @@
 {
   "name": "Image Generator AI",
   "short_name": "Image AI",
-  "description": "Arabic AI image generation studio",
-  "lang": "ar",
-  "dir": "rtl",
+  "description": "English AI image generation studio",
+  "lang": "en",
+  "dir": "ltr",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
