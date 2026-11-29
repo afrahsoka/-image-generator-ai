@@ -290,7 +290,7 @@ export default {
         const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
         return new Response(bytes, {
           headers: {
-            "content-type": "image/png",
+            "content-type": requestedModel === "flux-1-schnell" ? "image/jpeg" : "image/png",
             "cache-control": "no-store",
             "x-content-type-options": "nosniff",
             "x-image-model": requestedModel,
