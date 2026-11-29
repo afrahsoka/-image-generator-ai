@@ -1,4 +1,4 @@
-const MODEL = "@cf/black-forest-labs/flux-1-schnell";
+const MODEL = "@cf/black-forest-labs/flux-2-klein-4b";
 const MAX_PROMPT_LENGTH = 3000;
 
 function json(data, status = 200) {
@@ -137,6 +137,7 @@ export default {
       return json({
         ok: true,
         model: MODEL,
+        testEnabled: env.MODEL_TEST_ENABLED === "true",
         bindings: { workersAI: Boolean(env.AI), rateLimiter: Boolean(env.IMAGE_GENERATE_LIMITER) }
       });
     }
@@ -233,32 +234,57 @@ export default {
         return json({ error: "Choose one image style before generating." }, 400);
       }
 
+      if (env.MODEL_TEST_ENABLED !== "true" || !env.MODEL_TEST_KEY) {
+        return json({ error: "The Klein test generator is not enabled yet." }, 503);
+      }
+
       const aspect = Object.hasOwn(ASPECT_PROMPTS, body.aspectRatio) ? body.aspectRatio : "1:1";
+      const resolution = body.resolution === "high" ? "high" : "standard";
+      const longEdge = resolution === "high" ? 1536 : 1024;
+      const dimensions = {
+        "1:1": [longEdge, longEdge],
+        "9:16": [Math.round(longEdge * 9 / 16), longEdge],
+        "16:9": [longEdge, Math.round(longEdge * 9 / 16)],
+        "3:4": [Math.round(longEdge * 3 / 4), longEdge]
+      };
+      const [width, height] = dimensions[aspect];
       const enhancedPrompt = buildEnhancedPrompt(prompt, body.style, aspect, body.characterLocked === true);
       const limited = await applyRateLimit(request, env);
       if (limited) return limited;
 
       try {
-        const result = await env.AI.run(MODEL, { prompt: enhancedPrompt, steps: 4 });
+        const form = new FormData();
+        form.append("prompt", enhancedPrompt);
+        form.append("width", String(width));
+        form.append("height", String(height));
+        const serialized = new Response(form);
+        const result = await env.AI.run(MODEL, {
+          multipart: {
+            body: serialized.body,
+            contentType: serialized.headers.get("content-type")
+          }
+        });
         if (!result || typeof result.image !== "string") {
-          return json({ error: "The model did not return a displayable image. Please try again." }, 502);
+          return json({ error: "Klein 4B did not return a displayable image. Please try again." }, 502);
         }
         const binary = atob(result.image);
         const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
         return new Response(bytes, {
           headers: {
-            "content-type": "image/jpeg",
+            "content-type": "image/png",
             "cache-control": "no-store",
-            "x-content-type-options": "nosniff"
+            "x-content-type-options": "nosniff",
+            "x-image-model": "flux-2-klein-4b",
+            "x-image-dimensions": width + "x" + height
           }
         });
       } catch (error) {
-        console.error("Workers AI image generation failed", {
+        console.error("FLUX.2 Klein 4B generation failed", {
           name: error?.name,
           message: String(error?.message || "unknown").slice(0, 240)
         });
         return json({
-          error: "Image generation is unavailable right now. The Workers AI daily allowance may be exhausted, or the model returned an error. Check Cloudflare Observability > Logs."
+          error: "Klein 4B image generation failed. Check Cloudflare Observability > Logs."
         }, 502);
       }
     }
