@@ -2,6 +2,7 @@ const promptEl = document.querySelector("#prompt");
 const styleEl = document.querySelector("#style");
 const modelEl = document.querySelector("#model");
 const modelCapabilityNote = document.querySelector("#model-capability-note");
+const dimensionsNote = document.querySelector("#dimensions-note");
 const aspectEl = document.querySelector("#aspect");
 const resolutionEl = document.querySelector("#resolution");
 const testAccessKeyEl = document.querySelector("#test-access-key");
@@ -402,13 +403,21 @@ resolutionEl.addEventListener("change", () => {
   updatePromptDoctor();
   preparePrompt();
 });
-modelEl.addEventListener("change", () => {
+function updateModelCapabilityNotes() {
+  const schnell = modelEl.value === "flux-1-schnell";
   if (modelCapabilityNote) {
-    modelCapabilityNote.textContent = modelEl.value === "flux-1-schnell"
+    modelCapabilityNote.textContent = schnell
       ? "Schnell accepts prompt + steps only. Width, height, and seed controls are not supported; output dimensions are model-defined."
       : "Klein uses multipart input and supports explicit width and height.";
   }
-});
+  if (dimensionsNote) {
+    dimensionsNote.textContent = schnell
+      ? "Schnell returns its native output dimensions. The aspect-ratio and resolution selectors do not set actual image dimensions for this model."
+      : "Klein supports the selected aspect ratio and resolution. Higher resolution may use more AI allowance.";
+  }
+}
+modelEl.addEventListener("change", updateModelCapabilityNotes);
+updateModelCapabilityNotes();
 testAccessKeyEl.addEventListener("input", updateGenerateState);
 button.addEventListener("click", generate);
 document.querySelector("#new-image").addEventListener("click", () => {
