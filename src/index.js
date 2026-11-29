@@ -81,7 +81,7 @@ function buildEnhancedPrompt(subject, style, aspect, characterLocked) {
   const subjectBudget = Math.max(80, 2048 - suffix.length - 1);
   let shortenedSubject = subject.slice(0, subjectBudget);
   if (shortenedSubject.length < subject.length) {
-    shortenedSubject = shortenedSubject.replace(/\\s+\\S*$/, "").trim() + "…";
+    shortenedSubject = shortenedSubject.replace(/\s+\S*$/, "").trim() + "…";
   }
   return [shortenedSubject, ...sections.slice(1)].join(" ").slice(0, 2048);
 }
