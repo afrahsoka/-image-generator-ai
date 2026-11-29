@@ -119,8 +119,8 @@ async function preparePrompt(request, env) {
     try {
       const result = await env.AI.run(TRANSLATION_MODEL, {
         text: originalPrompt,
-        source_lang: "arabic",
-        target_lang: "english"
+        source_lang: "ar",
+        target_lang: "en"
       });
       englishSubject = typeof result?.translated_text === "string" ? result.translated_text.trim() : "";
       if (!englishSubject || hasArabic(englishSubject)) {
