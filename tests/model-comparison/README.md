@@ -1,52 +1,63 @@
-# Isolated image model comparison plan
+# Isolated FLUX model comparison
 
-Status: preparation only. No model invocation, Cloudflare request, deployment, or quota use is performed by these files.
+Status: implementation prepared; generation remains disabled by default. No model invocation, Cloudflare deployment, or quota use is performed by committing these files.
 
 ## Scope
 
-Compare the existing production model and the candidate model using the same five visual-style prompts:
+Compare these Workers AI models from the isolated test Worker only:
 
-- Production baseline: `@cf/black-forest-labs/flux-1-schnell`
-- Candidate: `@cf/black-forest-labs/flux-2-klein-4b`
+- FLUX.1 Schnell: `@cf/black-forest-labs/flux-1-schnell`
+- FLUX.2 Klein 4B: `@cf/black-forest-labs/flux-2-klein-4b`
 
-This folder contains test specifications and a blank scorecard only. It does not contain executable generation code and must not be wired into the production UI.
+The production branch and production Worker are not part of this test.
 
-## Isolation and safety rules
+## Current implementation
 
-1. Keep all test work on `model-test/flux2-klein-4b`.
-2. Do not edit the production branch or production Worker.
-3. Do not deploy a Worker as part of this preparation.
-4. Do not call either model until the user separately approves an actual generation test.
-5. Before any future run, verify the current Cloudflare model pages, request schemas, output formats, model availability, and account pricing/allowance. Do not assume both models use the same request payload.
-6. Use a dedicated test Worker and test-only credentials if a future deployment is explicitly approved. Never put secrets in source files or browser code.
-7. Do not enable paid billing or silently exceed free allowances. Estimate and disclose expected usage before running.
-8. Keep the same prompt text, output dimensions where both APIs support them, and seed where supported. Record unsupported controls rather than silently changing the protocol.
+- The test UI has a model selector for Schnell and Klein 4B.
+- The API accepts only the two listed model IDs.
+- The route remains protected by both `MODEL_TEST_ENABLED=true` and the private `MODEL_TEST_KEY`.
+- `wrangler.model-test.jsonc` keeps `MODEL_TEST_ENABLED=false` by default.
+- The existing per-client rate limiter remains in place.
+- The browser sends the private key only to this Worker; it is not stored in source code or local storage.
+- The UI labels the selected model and the model's actual dimension-control limitations.
+
+## Model-specific request schemas
+
+Do not send one model's payload to the other:
+
+- **FLUX.1 Schnell** uses the Workers AI binding with `{ prompt, steps: 4 }`. Its Workers AI model page documents prompt and steps; width, height, and seed are not supported as generation controls. The model returns a base64 image.
+- **FLUX.2 Klein 4B** uses multipart form data containing prompt, width, and height. The model supports seed and guidance in its documented schema; this UI currently sets width and height only.
+
+Official documentation:
+- https://developers.cloudflare.com/workers-ai/models/flux-1-schnell/
+- https://developers.cloudflare.com/workers-ai/models/flux-2-klein-4b/
+- https://developers.cloudflare.com/changelog/post/2026-01-15-flux-2-klein-4b-workers-ai/
+
+Because Schnell does not accept requested width/height, the two models cannot be guaranteed to produce identical pixel dimensions. The UI explicitly reports this. Keep comparison conclusions limited accordingly.
 
 ## Prompt set
 
-The canonical prompts are in `prompts.json`. Each prompt has one shared subject description and one style-specific instruction. The exact same final prompt string must be sent to both models for each style.
+The canonical prompts are in `prompts.json`. Both models receive the exact same prompt text for each test. The style IDs in the JSON now match the Worker API:
 
-The five styles are 2D Flat Vector, 3D Cartoon, Realistic, Watercolor, and Anime. The subject remains the same small orange fox beside a red-and-white spotted mushroom in a peaceful forest.
+- `2d`
+- `3d`
+- `realistic`
+- `watercolor`
+- `anime`
+
+The subject is a small orange fox beside a red-and-white spotted mushroom in a peaceful forest.
 
 ## Test matrix
 
-The planned matrix contains 10 outputs:
-
-- 5 styles × 1 output from FLUX.1 Schnell
-- 5 styles × 1 output from FLUX.2 Klein 4B
-
-This is the minimum comparison set, not a statistically conclusive benchmark. If a later approved test allows more outputs, repeat each cell with multiple seeds and report the sample count.
+The planned matrix is 5 styles × 2 models = 10 outputs. Generate one image per model/style cell only after reviewing the expected allowance and explicitly authorizing the run. The scorecard remains blank until images have actually been generated and inspected.
 
 ## Fair-comparison procedure
 
-1. Confirm both model identifiers are currently available to the user's Cloudflare account.
-2. Read the current model-specific input schemas and pricing immediately before testing.
-3. Choose a common output size supported by both models. If no common size exists, record the mismatch and do not claim a perfectly controlled comparison.
-4. Fix and record one seed per style if both models support seed control. If seed semantics differ or are unsupported, record that limitation.
-5. Send the exact canonical prompt for a style to each model. Do not rewrite one model's prompt independently.
-6. Save outputs with filenames `<model-short-name>-<style>-<run-id>`.
-7. Record model ID, prompt ID, dimensions, seed, elapsed time, output format, and actual billed/allowance usage when available.
-8. Score outputs independently before looking at model names where practical.
+1. Confirm current model availability and pricing for the account.
+2. Use the same exact prompt string for each model/style pair.
+3. Record the selected model, prompt ID, actual dimensions, output format, elapsed time, and usage when available.
+4. Record Schnell's dimension and seed limitations as unsupported rather than assuming parity.
+5. Score images using the rubric below. Avoid claiming a statistically conclusive result from one image per cell.
 
 ## Scoring rubric
 
@@ -60,24 +71,28 @@ Score each category from 1 (poor) to 10 (excellent):
 | Color and lighting | 15% | Appropriate palette, readable lighting, balanced contrast |
 | Artifact control | 15% | Anatomy, edges, duplication, unwanted text, watermark, distortions |
 
-Weighted score = sum(category score × weight) / 100. Keep written notes; do not rely on the numeric score alone.
+Weighted score = sum(category score × weight) / 100.
 
-## Results and decision rule
+## Safety and isolation rules
 
-Use `scorecard.csv` to record results. Leave scores blank until images have actually been generated and reviewed.
-
-Do not switch the production model based on one attractive sample. Recommend a model change only after:
-- all five styles have been compared;
-- model-specific cost and allowance impact has been reviewed;
-- any material differences in dimensions, latency, or output format are documented; and
-- the user explicitly approves the production change.
+1. Keep all test work on `model-test/flux2-klein-4b`.
+2. Never edit `main` or the production Worker as part of this comparison.
+3. Do not deploy the test Worker or call either model without explicit approval for that action.
+4. Do not enable paid billing or silently exceed free allowances.
+5. Never put Cloudflare tokens or the private test key in source files, commits, browser storage, or chat messages.
+6. Review actual account usage and pricing before running the 10-output matrix.
 
 ## Current status
 
-- [x] Test protocol prepared
-- [x] Shared prompt set prepared
+- [x] Isolated test branch exists
+- [x] Canonical prompt set prepared and style IDs aligned
 - [x] Blank scorecard prepared
-- [ ] Model availability and current API schemas re-verified at test time
-- [ ] User approval for actual model calls
-- [ ] Image generation and scoring
-- [ ] User approval for any production change
+- [x] Test UI model selector added
+- [x] Separate Schnell JSON and Klein multipart request paths added
+- [x] Model-specific output-control warnings added
+- [x] Test route remains disabled by default
+- [ ] Deploy isolated test Worker
+- [ ] Verify health endpoint and secrets without invoking a model
+- [ ] Obtain explicit approval and run the 10 image tests
+- [ ] Review images and complete scorecard
+- [ ] Obtain separate approval before any production model change
