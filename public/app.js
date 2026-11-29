@@ -149,7 +149,7 @@ async function preparePrompt(force = false) {
 }
 
 function updateGenerateState() {
-  const valid = Boolean(promptEl.value.trim().length >= 3 && styleEl.value && preparedPrompt?.key === getPromptKey());
+  const valid = Boolean(promptEl.value.trim().length >= 3 && styleEl.value);
   button.disabled = !valid || button.dataset.loading === "true" || preparing;
 }
 
@@ -217,6 +217,7 @@ function showQualityScore(prompt, style) {
 async function generate() {
   let prepared = preparedPrompt?.key === getPromptKey() ? preparedPrompt : await preparePrompt();
   if (!prepared) return;
+  await new Promise(resolve => requestAnimationFrame(resolve));
 
   if (hasArabic(prepared.englishSubject)) {
     errorBox.textContent = "Arabic text is still present. The image model will not receive this prompt.";
