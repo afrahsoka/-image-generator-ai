@@ -62,6 +62,7 @@ export default {
         "accurate subject proportions and coherent anatomy where applicable",
         "consistent perspective, clean edges, controlled lighting and balanced contrast",
         "intentional composition with enough breathing room around important details",
+        "clear separation between the main subject and background, coherent scene depth, and readable fine details without visual clutter",
         "high-quality finish with coherent fine details, no duplicated features, no accidental distortions",
         "no captions, no lettering, no logo, no watermark"
       ].join(", ");
