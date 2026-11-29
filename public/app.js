@@ -109,13 +109,13 @@ function exportScorecard() {
   comparisonResults.forEach(record => {
     rows.push(SCORECARD_COLUMNS.map(column => csvCell(record[column])).join(","));
   });
-  const blob = new Blob([rows.join("\\n") + "\\n"], { type: "text/csv;charset=utf-8" });
+  const blob = new Blob([rows.join("\n") + "\n"], { type: "text/csv;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
   link.download = "model-comparison-scorecard.csv";
   link.click();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 async function loadComparisonPrompts() {
