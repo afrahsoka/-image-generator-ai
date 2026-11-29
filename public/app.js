@@ -109,12 +109,23 @@ async function preparePrompt(force = false) {
     return null;
   }
 
+  originalPromptEl.textContent = prompt;
+  if (hasArabic(prompt)) {
+    preparedPrompt = null;
+    fixedPromptEl.textContent = "English only. Rewrite your description in English to prepare the final prompt.";
+    translationStatus.textContent = "Arabic is not supported. Please enter an English prompt.";
+    errorBox.textContent = "English prompts only. Please rewrite your image description in English.";
+    errorBox.classList.remove("hidden");
+    updateGenerateState();
+    return null;
+  }
+
   const key = getPromptKey();
   if (!force && preparedPrompt?.key === key) return preparedPrompt;
   if (preparing) return null;
 
   preparing = true;
-  translationStatus.textContent = hasArabic(prompt) ? "Translating Arabic to English..." : "Preparing English prompt...";
+  translationStatus.textContent = "Preparing English prompt...";
   fixedPromptEl.textContent = "Preparing your final English prompt...";
   updateGenerateState();
 
@@ -133,7 +144,7 @@ async function preparePrompt(force = false) {
     if (!response.ok) throw new Error(data.error || "Could not prepare the prompt.");
     preparedPrompt = { ...data, key };
     renderPromptPreview(preparedPrompt);
-    translationStatus.textContent = hasArabic(prompt) ? "Arabic translated to English. Review the final prompt below." : "English prompt ready. Review it below.";
+    translationStatus.textContent = "English prompt ready. Review it below.";
     return preparedPrompt;
   } catch (error) {
     preparedPrompt = null;
@@ -168,7 +179,7 @@ function updatePromptDoctor() {
   if (!prompt || !styleEl.value) fixedPromptEl.textContent = "Choose a style and enter a prompt to preview the final English prompt.";
   if (preparedPrompt?.key !== getPromptKey()) {
     preparedPrompt = null;
-    translationStatus.textContent = hasArabic(prompt) ? "Arabic detected. The prompt will be translated automatically." : "Your English prompt will be prepared automatically.";
+    translationStatus.textContent = hasArabic(prompt) ? "English only. Please rewrite your description in English." : "Your English prompt will be prepared automatically.";
   }
   updateGenerateState();
 }
@@ -220,7 +231,7 @@ async function generate() {
   await new Promise(resolve => requestAnimationFrame(resolve));
 
   if (hasArabic(prepared.englishSubject)) {
-    errorBox.textContent = "Arabic text is still present. The image model will not receive this prompt.";
+    errorBox.textContent = "English prompts only. Please rewrite your image description in English.";
     errorBox.classList.remove("hidden");
     return;
   }
