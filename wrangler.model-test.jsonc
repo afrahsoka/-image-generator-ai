@@ -8,7 +8,7 @@
   "ratelimits": [
     {
       "name": "IMAGE_GENERATE_LIMITER",
-      "namespace_id": "28112026",
+      "namespace_id": "29112026",
       "simple": { "limit": 3, "period": 60 }
     }
   ],
