@@ -1,0 +1,1 @@
+run_id,model_id,model_name,test_id,style,prompt_sha256,requested_width,requested_height,actual_width,actual_height,seed,elapsed_ms,output_format,usage_or_cost,style_fidelity_1_10,detail_quality_1_10,prompt_adherence_1_10,color_lighting_1_10,artifact_control_1_10,weighted_score_1_10,review_notes
