@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#fff8f4">
-  <meta name="description" content="Image Generator AI — أنشئ صوراً إبداعية بالذكاء الاصطناعي.">
+  <meta name="description" content="Image Generator AI — Create beautiful images with AI.">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/style.css">
@@ -17,59 +17,59 @@
         <span class="brand-mark">✦</span>
         <span><b>Image Generator</b><small>AI STUDIO</small></span>
       </a>
-      <span class="status"><i></i> مساحة الإبداع</span>
+      <span class="status"><i></i> Creative Studio</span>
     </header>
 
     <main>
       <section class="intro">
-        <div class="eyebrow">استوديو الصور بالذكاء الاصطناعي</div>
-        <h1>حوّل خيالك <span>إلى صورة</span></h1>
-        <p>اكتب فكرتك، اختر الأسلوب، ودع الذكاء الاصطناعي يصنعها لك.</p>
+        <div class="eyebrow">AI IMAGE GENERATION STUDIO</div>
+        <h1>Turn your ideas <span>into images</span></h1>
+        <p>Describe your idea, choose a style, and let AI create your image.</p>
       </section>
 
       <section class="workspace">
         <div class="controls">
           <div class="options-grid">
             <div>
-              <label class="field-label" for="style">1. اختاري ستايل واحد</label>
+              <label class="field-label" for="style">1. Choose one visual style</label>
               <select id="style" required>
-                <option value="" selected disabled>اختاري ستايل واحد أولاً</option>
-                <option value="3d">🔒 3D — ثلاثي الأبعاد</option>
-                <option value="2d">🔒 2D — رسم مسطح</option>
-                <option value="realistic">🔒 Realistic — واقعي</option>
-                <option value="watercolor">🔒 Watercolor — ألوان مائية</option>
-                <option value="anime">🔒 Anime — أنمي</option>
-                <option value="product">🔒 Product — تصوير المنتجات</option>
+                <option value="" selected disabled>Choose a style</option>
+                <option value="3d">🔒 3D — Dimensional Render</option>
+                <option value="2d">🔒 2D — Flat Illustration</option>
+                <option value="realistic">🔒 Realistic — Photography</option>
+                <option value="watercolor">🔒 Watercolor</option>
+                <option value="anime">🔒 Anime</option>
+                <option value="product">🔒 Product Photography</option>
               </select>
-              <p class="lock-note" id="style-lock-note">🔒 الستايل غادي يبقى ثابت فهاد الصورة.</p>
+              <p class="lock-note" id="style-lock-note">🔒 Your selected style stays consistent for this image.</p>
             </div>
             <div>
-              <label class="field-label" for="aspect">أبعاد الصورة</label>
+              <label class="field-label" for="aspect">Image dimensions</label>
               <select id="aspect">
-                <option value="1:1">مربع 1:1 — منشورات وPDF</option>
-                <option value="9:16">عمودي 9:16 — Reels وStories</option>
-                <option value="16:9">أفقي 16:9 — YouTube</option>
-                <option value="3:4">طولي 3:4 — صفحات وملصقات</option>
+                <option value="1:1">Square 1:1 — Posts and PDFs</option>
+                <option value="9:16">Vertical 9:16 — Reels and Stories</option>
+                <option value="16:9">Landscape 16:9 — YouTube</option>
+                <option value="3:4">Portrait 3:4 — Pages and Posters</option>
               </select>
             </div>
           </div>
-          <p class="option-note">نحافظ على الصورة كاملة ونهيّئها للمقاس المختار بخلفية ممتدة ناعمة.</p>
+          <p class="option-note">Your generated image is displayed as returned, without a blurred extension or added frame.</p>
 
           <div class="character-lock-card">
-            <div class="section-title"><span>2. تثبيت الشخصية</span><span class="section-hint">اختياري</span></div>
+            <div class="section-title"><span>2. Character Lock</span><span class="section-hint">Optional</span></div>
             <div class="character-lock-row">
               <div id="character-thumb" class="character-thumb"><span>♡</span></div>
-              <div class="character-info"><b id="character-status">ما كايناش شخصية محفوظة</b><small id="character-description">حمّلي صورة مرجعية باش نحفظوها فهاد الجهاز.</small></div>
-              <label class="upload-character-btn" for="character-upload">رفع صورة</label>
+              <div class="character-info"><b id="character-status">No saved character</b><small id="character-description">Upload a reference image to save it on this device.</small></div>
+              <label class="upload-character-btn" for="character-upload">Upload Image</label>
               <input id="character-upload" type="file" accept="image/*" hidden>
             </div>
-            <button id="unlock-character" class="text-btn hidden" type="button">إلغاء تثبيت الشخصية</button>
-            <p class="micro-note">الصورة كتتحفظ محلياً فهاد الجهاز. ملاحظة: النموذج الحالي كيعتمد على النص فقط، وما كيستعملش الصورة كمرجع بصري؛ تعليمات تثبيت الشخصية كتضاف للـPrompt.</p>
+            <button id="unlock-character" class="text-btn hidden" type="button">Unlock Character</button>
+            <p class="micro-note">The image is stored locally on this device. Important: the current image model is text-only and does not use the uploaded image as a visual reference. Character Lock adds stronger consistency instructions to the text prompt, but cannot guarantee an identical character.</p>
           </div>
 
-          <div class="section-title prompt-section-title"><span>3. كتابة الوصف</span><span class="section-hint">اكتبي الفكرة ديالك</span></div>
+          <div class="section-title prompt-section-title"><span>3. Describe your image</span><span class="section-hint">Write your idea</span></div>
           <div class="library-wrap">
-            <div class="section-title small-title"><span>وصفات جاهزة للأطفال</span></div>
+            <div class="section-title small-title"><span>Ready Prompts for Kids</span></div>
             <div class="prompt-library">
               <button type="button" class="prompt-chip" data-template="baby-fox">Baby Fox</button>
               <button type="button" class="prompt-chip" data-template="white-rabbit">White Rabbit</button>
@@ -79,43 +79,52 @@
               <button type="button" class="prompt-chip" data-template="flower-garden">Flower Garden</button>
             </div>
           </div>
-          <label class="field-label" for="prompt">3. صف الصورة التي تريد إنشاءها</label>
-          <textarea id="prompt" maxlength="3000" placeholder="مثال: ثعلب صغير برتقالي جالس بجانب فطر أحمر في غابة سحرية..." rows="5"></textarea>
-          <div class="field-foot"><span>الطبيب الذكي كيراجع الوصف قبل التوليد</span><span id="char-count">0 / 3000</span></div>
+          <label class="field-label" for="prompt">Image description</label>
+          <textarea id="prompt" maxlength="3000" placeholder="Example: A tiny orange fox sitting beside a red mushroom in a magical forest..." rows="5"></textarea>
+          <div class="field-foot"><span>Prompt Doctor checks your description before generation.</span><span id="char-count">0 / 3000</span></div>
           <div id="doctor-warnings" class="doctor-warnings" aria-live="polite"></div>
+
           <div class="fixed-prompt-card">
-            <div class="section-title"><span>4. الـPrompt المصحح</span><span class="section-hint">معاينة قبل التوليد</span></div>
-            <pre id="fixed-prompt" dir="auto">اختاري الستايل وكتبي وصف الصورة باش نشوفو النسخة المصححة هنا.</pre>
-            <button id="copy-prompt" class="secondary-btn copy-prompt-btn" type="button">نسخ الـPrompt المصحح</button>
+            <div class="section-title"><span>4. Prompt Preview</span><span class="section-hint">Review before generating</span></div>
+            <div class="prompt-preview-card">
+              <b>Original Prompt</b>
+              <pre id="original-prompt">Your original prompt will appear here.</pre>
+            </div>
+            <div class="prompt-preview-card final-preview-card">
+              <b>Final English Prompt Sent to the Image Model</b>
+              <pre id="fixed-prompt">Choose a style and enter a prompt to preview the final English prompt.</pre>
+            </div>
+            <p id="translation-status" class="translation-status" aria-live="polite">Your English prompt will be prepared automatically.</p>
+            <button id="copy-prompt" class="secondary-btn copy-prompt-btn" type="button">Copy Final English Prompt</button>
           </div>
 
           <button id="generate" class="generate-btn" disabled>
-            <span class="spark">✦</span><span id="button-label">5. إنشاء الصورة</span><span class="arrow">←</span>
+            <span class="spark">✦</span><span id="button-label">Generate Image</span><span class="arrow">→</span>
           </button>
-          <p class="privacy-note">تُرسل أوصاف الصور إلى خدمة التوليد لمعالجتها. لا تضع معلومات شخصية في الوصف.</p>
+          <p class="privacy-note">Your image description is sent to the AI service for processing. Do not include personal information.</p>
         </div>
 
         <div class="preview-panel">
-          <div class="preview-heading"><span>معاينة الصورة</span><span class="preview-tag">AI RESULT</span></div>
+          <div class="preview-heading"><span>Image Preview</span><span class="preview-tag">AI RESULT</span></div>
           <div id="preview" class="preview">
             <div class="empty-art">
               <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
               <div class="art-center">✧</div>
             </div>
-            <strong id="preview-title">صورتك ستظهر هنا</strong>
-            <p id="preview-hint">اكتب وصفك ثم اضغط على إنشاء الصورة</p>
+            <strong id="preview-title">Your image will appear here</strong>
+            <p id="preview-hint">Enter a prompt, then select Generate Image.</p>
             <div id="loader" class="loader hidden"><span></span><span></span><span></span></div>
           </div>
           <div id="result-actions" class="result-actions hidden">
-            <a id="download" class="download-btn" download="image-generator-ai.jpg">تنزيل الصورة ↓</a>
-            <button id="new-image" class="secondary-btn">إنشاء صورة أخرى</button>
+            <a id="download" class="download-btn" download="image-generator-ai.jpg">Download Image ↓</a>
+            <button id="new-image" class="secondary-btn" type="button">Create Another Image</button>
           </div>
           <section id="quality-card" class="quality-card hidden">
-            <div class="section-title"><span>6. تقييم جودة الـPrompt</span><span class="section-hint">تقديري · ماشي تحليل للصورة</span></div>
+            <div class="section-title"><span>5. Prompt Quality Score</span><span class="section-hint">Estimated · Not image analysis</span></div>
             <div class="quality-grid">
-              <div><b id="anatomy-score">—/10</b><small>وضوح التشريح</small></div>
-              <div><b id="lighting-score">—/10</b><small>وصف الإضاءة</small></div>
-              <div><b id="style-score">—</b><small>ثبات الستايل</small></div>
+              <div><b id="anatomy-score">—/10</b><small>Anatomy Clarity</small></div>
+              <div><b id="lighting-score">—/10</b><small>Lighting Detail</small></div>
+              <div><b id="style-score">—</b><small>Style Consistency</small></div>
             </div>
             <p id="improvement-tip" class="improvement-tip"></p>
           </section>
@@ -125,10 +134,10 @@
 
       <section class="tips">
         <div class="tip-icon">✦</div>
-        <div><b>نصيحة للحصول على نتيجة أفضل</b><p>اذكر الموضوع، المكان، الإضاءة، الألوان، وزاوية التصوير في وصفك.</p></div>
+        <div><b>Tip for better results</b><p>Describe the subject, setting, lighting, colors, and camera angle.</p></div>
       </section>
     </main>
-    <footer><span>IMAGE GENERATOR AI</span><span>صُنع للإبداع</span></footer>
+    <footer><span>IMAGE GENERATOR AI</span><span>Made for creativity</span></footer>
   </div>
   <script src="/app.js" defer></script>
 </body>
