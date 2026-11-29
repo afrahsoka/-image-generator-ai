@@ -136,7 +136,10 @@ export default {
     if (url.pathname === "/api/health") {
       return json({
         ok: true,
-        model: MODEL,
+        models: [
+          "@cf/black-forest-labs/flux-1-schnell",
+          "@cf/black-forest-labs/flux-2-klein-4b"
+        ],
         testEnabled: env.MODEL_TEST_ENABLED === "true",
         bindings: { workersAI: Boolean(env.AI), rateLimiter: Boolean(env.IMAGE_GENERATE_LIMITER) }
       });
