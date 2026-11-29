@@ -1,5 +1,4 @@
 const MODEL = "@cf/black-forest-labs/flux-1-schnell";
-const TRANSLATION_MODEL = "@cf/meta/m2m100-1.2b";
 const MAX_PROMPT_LENGTH = 3000;
 
 function json(data, status = 200) {
@@ -118,32 +117,12 @@ async function preparePrompt(request, env) {
   const originalPrompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
   if (originalPrompt.length < 3) return json({ error: "Enter an image description first." }, 400);
   if (originalPrompt.length > MAX_PROMPT_LENGTH) return json({ error: "Prompt is too long. Keep it under 3,000 characters." }, 400);
+  if (hasArabic(originalPrompt)) return json({ error: "English prompts only. Please rewrite your image description in English." }, 400);
   if (typeof body.style !== "string" || !Object.hasOwn(STYLE_PROMPTS, body.style)) {
     return json({ error: "Choose one image style before continuing." }, 400);
   }
 
-  let englishSubject = originalPrompt;
-  if (hasArabic(originalPrompt)) {
-    const limited = await applyRateLimit(request, env);
-    if (limited) return limited;
-    try {
-      const result = await env.AI.run(TRANSLATION_MODEL, {
-        text: originalPrompt,
-        source_lang: "ar",
-        target_lang: "en"
-      });
-      englishSubject = typeof result?.translated_text === "string" ? result.translated_text.trim() : "";
-      if (!englishSubject || hasArabic(englishSubject)) {
-        return json({ error: "Arabic-to-English translation did not return a clean English prompt. Please rephrase and try again." }, 502);
-      }
-    } catch (error) {
-      console.error("Prompt translation failed", {
-        name: error?.name,
-        message: String(error?.message || "unknown").slice(0, 240)
-      });
-      return json({ error: "Could not translate this Arabic prompt. No image was generated. Please try again later." }, 502);
-    }
-  }
+  const englishSubject = originalPrompt;
 
   const aspect = Object.hasOwn(ASPECT_PROMPTS, body.aspectRatio) ? body.aspectRatio : "1:1";
   const finalPrompt = buildEnhancedPrompt(englishSubject, body.style, aspect, body.characterLocked === true);
@@ -158,7 +137,6 @@ export default {
       return json({
         ok: true,
         model: MODEL,
-        translationModel: TRANSLATION_MODEL,
         bindings: { workersAI: Boolean(env.AI), rateLimiter: Boolean(env.IMAGE_GENERATE_LIMITER) }
       });
     }
