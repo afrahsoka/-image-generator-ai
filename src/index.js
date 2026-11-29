@@ -33,7 +33,7 @@ export default {
     const url = new URL(request.url);
 
     if (url.pathname === "/api/health") {
-      return json({ ok: true, model: MODEL });
+      return json({ ok: true, model: MODEL, bindings: { workersAI: Boolean(env.AI), rateLimiter: Boolean(env.IMAGE_GENERATE_LIMITER) } });
     }
 
     if (url.pathname === "/api/generate" && request.method === "POST") {
@@ -49,7 +49,7 @@ export default {
       const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
       if (prompt.length < 3) return json({ error: "اكتب وصفاً للصورة أولاً." }, 400);
       if (prompt.length > MAX_PROMPT_LENGTH) {
-        return json({ error: "الوصف طويل جداً. اختصره إلى 1200 حرف." }, 400);
+        return json({ error: "الوصف طويل جداً. اختصره إلى 3000 حرف." }, 400);
       }
 
       if (typeof body.style !== "string" || !Object.hasOwn(STYLE_PROMPTS, body.style)) {
