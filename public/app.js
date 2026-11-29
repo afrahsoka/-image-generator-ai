@@ -1,6 +1,7 @@
 const promptEl = document.querySelector("#prompt");
 const styleEl = document.querySelector("#style");
 const aspectEl = document.querySelector("#aspect");
+const resolutionEl = document.querySelector("#resolution");
 const button = document.querySelector("#generate");
 const buttonLabel = document.querySelector("#button-label");
 const preview = document.querySelector("#preview");
@@ -91,7 +92,7 @@ function getWarnings(prompt) {
 }
 
 function getPromptKey() {
-  return [promptEl.value.trim(), styleEl.value, aspectEl.value, lockedCharacter ? "locked" : "unlocked"].join("|");
+  return [promptEl.value.trim(), styleEl.value, aspectEl.value, resolutionEl.value, lockedCharacter ? "locked" : "unlocked"].join("|");
 }
 
 function renderPromptPreview(prepared) {
@@ -137,6 +138,7 @@ async function preparePrompt(force = false) {
         prompt,
         style,
         aspectRatio: aspectEl.value,
+        resolution: resolutionEl.value,
         characterLocked: Boolean(lockedCharacter)
       })
     });
@@ -267,9 +269,9 @@ async function generate() {
     preview.classList.add("has-image");
     actions.classList.remove("hidden");
     download.href = currentUrl;
-    download.download = "image-generator-ai.jpg";
+    download.download = "image-generator-ai-" + resolutionEl.value + ".png";
     previewTitle.textContent = "Image created";
-    previewHint.textContent = "Original generated image · no blurred extension or added border";
+    previewHint.textContent = "FLUX.2 Klein 4B · " + (response.headers.get("x-image-dimensions") || "Original resolution") + " · " + resolutionEl.value + " quality";
     showQualityScore(prepared.englishSubject, styleEl.value);
   } catch (error) {
     errorBox.textContent = error.message || "An unexpected error occurred.";
@@ -385,6 +387,11 @@ styleEl.addEventListener("change", () => {
   preparePrompt();
 });
 aspectEl.addEventListener("change", () => {
+  preparedPrompt = null;
+  updatePromptDoctor();
+  preparePrompt();
+});
+resolutionEl.addEventListener("change", () => {
   preparedPrompt = null;
   updatePromptDoctor();
   preparePrompt();
