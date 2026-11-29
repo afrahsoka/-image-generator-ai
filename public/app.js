@@ -1,5 +1,7 @@
 const promptEl = document.querySelector("#prompt");
 const styleEl = document.querySelector("#style");
+const modelEl = document.querySelector("#model");
+const modelCapabilityNote = document.querySelector("#model-capability-note");
 const aspectEl = document.querySelector("#aspect");
 const resolutionEl = document.querySelector("#resolution");
 const testAccessKeyEl = document.querySelector("#test-access-key");
@@ -247,6 +249,7 @@ async function generate() {
       body: JSON.stringify({
         englishSubject: prepared.englishSubject,
         style: styleEl.value,
+        model: modelEl.value,
         aspectRatio: aspectEl.value,
         resolution: resolutionEl.value,
         characterLocked: Boolean(lockedCharacter)
@@ -272,7 +275,9 @@ async function generate() {
     download.href = currentUrl;
     download.download = "image-generator-ai-" + resolutionEl.value + ".png";
     previewTitle.textContent = "Image created";
-    previewHint.textContent = "FLUX.2 Klein 4B · " + (response.headers.get("x-image-dimensions") || "Original resolution") + " · " + resolutionEl.value + " quality";
+    const modelName = response.headers.get("x-image-model") || modelEl.value;
+    const dimensionsLabel = response.headers.get("x-image-dimensions") || "Model-default dimensions";
+    previewHint.textContent = modelName + " · " + dimensionsLabel + (modelName === "flux-1-schnell" ? " · native output size; requested dimensions are not supported" : " · " + resolutionEl.value + " quality");
     showQualityScore(prepared.englishSubject, styleEl.value);
   } catch (error) {
     errorBox.textContent = error.message || "An unexpected error occurred.";
@@ -396,6 +401,13 @@ resolutionEl.addEventListener("change", () => {
   preparedPrompt = null;
   updatePromptDoctor();
   preparePrompt();
+});
+modelEl.addEventListener("change", () => {
+  if (modelCapabilityNote) {
+    modelCapabilityNote.textContent = modelEl.value === "flux-1-schnell"
+      ? "Schnell accepts prompt + steps only. Width, height, and seed controls are not supported; output dimensions are model-defined."
+      : "Klein uses multipart input and supports explicit width and height.";
+  }
 });
 testAccessKeyEl.addEventListener("input", updateGenerateState);
 button.addEventListener("click", generate);
