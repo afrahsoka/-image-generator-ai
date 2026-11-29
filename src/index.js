@@ -241,6 +241,9 @@ export default {
         return json({ error: "Enter the private test key to use this isolated generator." }, 401);
       }
 
+      if (body.model !== undefined && !["flux-1-schnell", "flux-2-klein-4b"].includes(body.model)) {
+        return json({ error: "Choose FLUX.1 Schnell or FLUX.2 Klein 4B." }, 400);
+      }
       const aspect = Object.hasOwn(ASPECT_PROMPTS, body.aspectRatio) ? body.aspectRatio : "1:1";
       const requestedModel = body.model === "flux-1-schnell" ? "flux-1-schnell" : "flux-2-klein-4b";
       const selectedModel = requestedModel === "flux-1-schnell"
