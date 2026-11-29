@@ -108,7 +108,7 @@ function buildFixedPrompt() {
 
 function updatePromptDoctor() {
   const prompt = promptEl.value.trim();
-  document.querySelector("#char-count").textContent = promptEl.value.length + " / 1200";
+  document.querySelector("#char-count").textContent = promptEl.value.length + " / 3000";
   const { warnings } = getWarnings(prompt);
   warningsEl.replaceChildren();
   warnings.forEach(item => {
