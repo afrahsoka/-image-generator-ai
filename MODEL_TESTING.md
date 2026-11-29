@@ -24,7 +24,11 @@ The workflow lives on `main` only so GitHub can expose the manual Run workflow c
 
 Do not deploy with the production `wrangler.jsonc` for this test.
 
-## Make one test request
+## Use the isolated test studio
+
+After the test Worker is deployed and `MODEL_TEST_ENABLED=true`, open its `workers.dev` URL. Enter the same private `MODEL_TEST_KEY` value in the app’s Private test access key field. The key is sent in an HTTP header and is never stored by the page. Select Standard first; High uses more AI Neurons.
+
+## Make one direct test request
 
 Send a POST request to:
 
@@ -46,7 +50,7 @@ Body example:
 
 Supported styles: `2d`, `3d`, `realistic`, `watercolor`, `anime`, `product`.
 
-Each successful request runs one image inference and consumes Workers AI Neurons. High resolution uses more output tiles than Standard. Start with Standard and use High only when needed. The endpoint does not run unless the enable flag and secret are both configured. Keep the secret private.
+Each successful request runs one image inference and consumes Workers AI Neurons. High resolution uses more output tiles than Standard. Start with Standard and use High only when needed. The endpoint does not run unless the enable flag and secret are both configured, and the request header must match the secret. Keep the secret private.
 
 ## Important
 
