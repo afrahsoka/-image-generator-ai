@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "purpose": "Offline comparison specification only; these prompts are not executed by this repository.",
+  "subject": "A small cute orange baby fox sitting beside a red-and-white spotted mushroom in a peaceful green forest clearing. Show the complete fox, with a clear readable silhouette, friendly expression, and a simple uncluttered background. No text, lettering, logo, border, or watermark.",
+  "tests": [
+    {
+      "id": "T01",
+      "style": "2d-flat-vector",
+      "prompt": "A small cute orange baby fox sitting beside a red-and-white spotted mushroom in a peaceful green forest clearing. Show the complete fox, with a clear readable silhouette, friendly expression, and a simple uncluttered background. No text, lettering, logo, border, or watermark. Style: unmistakably flat 2D vector children's book illustration, simple clean shapes, crisp consistent outlines, solid color areas, minimal flat cel shading, carefully controlled palette. No 3D forms, no CGI, no photorealism, no glossy lighting, no plastic appearance."
+    },
+    {
+      "id": "T02",
+      "style": "3d-cartoon",
+      "prompt": "A small cute orange baby fox sitting beside a red-and-white spotted mushroom in a peaceful green forest clearing. Show the complete fox, with a clear readable silhouette, friendly expression, and a simple uncluttered background. No text, lettering, logo, border, or watermark. Style: premium polished 3D cartoon storybook character, dimensional sculpted forms, soft detailed fur, physically plausible materials, gentle global illumination, soft natural shadows, refined high-quality 3D render."
+    },
+    {
+      "id": "T03",
+      "style": "realistic",
+      "prompt": "A small cute orange baby fox sitting beside a red-and-white spotted mushroom in a peaceful green forest clearing. Show the complete fox, with a clear readable silhouette, friendly expression, and a simple uncluttered background. No text, lettering, logo, border, or watermark. Style: natural wildlife photograph, realistic fox anatomy and fur, authentic forest textures, natural daylight, physically plausible shadows, lifelike color, sharp subject detail, professional nature photography. Not an illustration or CGI."
+    },
+    {
+      "id": "T04",
+      "style": "watercolor",
+      "prompt": "A small cute orange baby fox sitting beside a red-and-white spotted mushroom in a peaceful green forest clearing. Show the complete fox, with a clear readable silhouette, friendly expression, and a simple uncluttered background. No text, lettering, logo, border, or watermark. Style: traditional hand-painted watercolor children's book illustration on subtly textured cold-press paper, transparent pigment washes, soft layered brushwork, gentle color blooms, visible natural brush edges, delicate handmade details. Not vector, not photorealistic, not 3D."
+    },
+    {
+      "id": "T05",
+      "style": "anime",
+      "prompt": "A small cute orange baby fox sitting beside a red-and-white spotted mushroom in a peaceful green forest clearing. Show the complete fox, with a clear readable silhouette, friendly expression, and a simple uncluttered background. No text, lettering, logo, border, or watermark. Style: original 2D anime illustration, clean expressive line art, carefully controlled cel shading, appealing character design, rich but balanced colors, layered illustrated forest background. Not 3D CGI and not photorealistic."
+    }
+  ],
+  "comparison": {
+    "models": [
+      {
+        "id": "flux-1-schnell",
+        "model": "@cf/black-forest-labs/flux-1-schnell"
+      },
+      {
+        "id": "flux-2-klein-4b",
+        "model": "@cf/black-forest-labs/flux-2-klein-4b"
+      }
+    ],
+    "planned_outputs": 10,
+    "note": "Use each test's exact prompt string unchanged for both models. Verify current model-specific request schemas and common output dimensions before any approved run."
+  }
+}
