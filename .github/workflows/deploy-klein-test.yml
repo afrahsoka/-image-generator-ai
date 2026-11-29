@@ -29,3 +29,10 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy --config wrangler.model-test.jsonc
+
+      - name: Install private test key on the test Worker
+        run: printf '%s' "$MODEL_TEST_KEY" | npx wrangler secret put MODEL_TEST_KEY --config wrangler.model-test.jsonc
+        env:
+          MODEL_TEST_KEY: ${{ secrets.MODEL_TEST_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
