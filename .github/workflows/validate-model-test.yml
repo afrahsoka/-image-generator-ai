@@ -1,0 +1,35 @@
+name: Validate isolated model comparison
+
+on:
+  push:
+    branches:
+      - model-test/flux2-klein-4b
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check JavaScript syntax
+        run: |
+          node --check src/index.js
+          node --check public/app.js
+
+      - name: Validate comparison prompt JSON
+        run: node -e "JSON.parse(require('node:fs').readFileSync('tests/model-comparison/prompts.json', 'utf8'))"
+
+      - name: Validate test Worker configuration JSONC
+        run: node -e "JSON.parse(require('node:fs').readFileSync('wrangler.model-test.jsonc', 'utf8'))"
