@@ -26,6 +26,15 @@ const STYLE_PROMPTS = {
   product: "Premium commercial product photography, professional studio lighting, controlled reflections, accurate product materials, clean refined backdrop, crisp focus, luxury advertising art direction; photographic, not illustrated."
 };
 
+const STYLE_LOCKS = {
+  "3d": "Premium 3D render only, dimensional materials and geometry, no flat 2D illustration or vector art.",
+  "2d": "Flat 2D illustration only, crisp outlines and flat color fills, no 3D rendering or photorealism.",
+  realistic: "Photorealistic photography only, natural camera detail, no cartoon or illustration.",
+  watercolor: "Watercolor painting only, translucent pigment washes and textured paper, no 3D render or photography.",
+  anime: "2D anime artwork only, expressive line art and cel shading, no 3D render or photorealistic photography.",
+  product: "Commercial product photography only, realistic studio photography, no cartoon or illustration."
+};
+
 const ASPECT_PROMPTS = {
   "1:1": "Square 1:1 composition, centered subject with balanced space around it.",
   "9:16": "Vertical portrait 9:16 composition, important subject centered, generous safe space above and below, designed for vertical mobile video.",
@@ -61,6 +70,7 @@ function buildEnhancedPrompt(subject, style, aspect, characterLocked) {
     subject,
     ...additions,
     STYLE_PROMPTS[style],
+    STYLE_LOCKS[style],
     ASPECT_PROMPTS[aspect],
     qualityGuidance
   ].filter(Boolean).join(" ");
