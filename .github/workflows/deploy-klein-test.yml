@@ -1,0 +1,31 @@
+name: Deploy isolated Klein 4B test Worker
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-test-worker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out isolated model-test branch
+        uses: actions/checkout@v4
+        with:
+          ref: model-test/flux2-klein-4b
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Deploy isolated test Worker (generation remains disabled)
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy --config wrangler.model-test.jsonc
