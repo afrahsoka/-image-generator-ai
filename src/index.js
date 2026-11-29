@@ -66,14 +66,24 @@ function buildEnhancedPrompt(subject, style, aspect, characterLocked) {
     "High-quality finish with coherent fine details, no duplicated features, no accidental distortions",
     "No captions, no lettering, no logo, no watermark"
   ].join(", ");
-  return [
+  const sections = [
     subject,
     ...additions,
     STYLE_PROMPTS[style],
     STYLE_LOCKS[style],
     ASPECT_PROMPTS[aspect],
     qualityGuidance
-  ].filter(Boolean).join(" ");
+  ].filter(Boolean);
+  const fullPrompt = sections.join(" ");
+  if (fullPrompt.length <= 2048) return fullPrompt;
+
+  const suffix = sections.slice(1).join(" ");
+  const subjectBudget = Math.max(80, 2048 - suffix.length - 1);
+  let shortenedSubject = subject.slice(0, subjectBudget);
+  if (shortenedSubject.length < subject.length) {
+    shortenedSubject = shortenedSubject.replace(/\\s+\\S*$/, "").trim() + "…";
+  }
+  return [shortenedSubject, ...sections.slice(1)].join(" ").slice(0, 2048);
 }
 
 async function applyRateLimit(request, env) {
