@@ -105,6 +105,9 @@
             <button id="copy-prompt" class="secondary-btn copy-prompt-btn" type="button">Copy Final English Prompt</button>
           </div>
 
+          <label class="field-label" for="test-access-key">Private test access key</label>
+          <input id="test-access-key" type="password" autocomplete="off" placeholder="Enter your private test key" aria-describedby="test-key-note">
+          <p id="test-key-note" class="option-note">This key protects the isolated test generator. It is sent only to this Worker and is not saved.</p>
           <button id="generate" class="generate-btn" disabled>
             <span class="spark">✦</span><span id="button-label">Generate Image</span><span class="arrow">→</span>
           </button>
