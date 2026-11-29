@@ -141,6 +141,77 @@ export default {
       });
     }
 
+    // Isolated FLUX.2 Klein 4B test route. Disabled unless both deployment
+    // guards are configured; it never changes the production MODEL constant.
+    if (url.pathname === "/api/test/klein-4b" && request.method === "POST") {
+      if (env.MODEL_TEST_ENABLED !== "true" || !env.MODEL_TEST_KEY) {
+        return json({ error: "Model test route is disabled." }, 404);
+      }
+      if (request.headers.get("x-model-test-key") !== env.MODEL_TEST_KEY) {
+        return json({ error: "Unauthorized test request." }, 401);
+      }
+      if (!env.AI) return json({ error: "The AI service is not connected." }, 503);
+
+      let body;
+      try {
+        body = await request.json();
+      } catch {
+        return json({ error: "Invalid request." }, 400);
+      }
+
+      const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
+      if (prompt.length < 3 || prompt.length > MAX_PROMPT_LENGTH) {
+        return json({ error: "Prompt must be between 3 and 3,000 characters." }, 400);
+      }
+      if (hasArabic(prompt)) {
+        return json({ error: "English prompts only." }, 400);
+      }
+      if (typeof body.style !== "string" || !Object.hasOwn(STYLE_PROMPTS, body.style)) {
+        return json({ error: "Choose a supported image style." }, 400);
+      }
+
+      // Keep test output at 512x512 so comparisons use a controlled,
+      // lower-resolution output instead of the model's larger default.
+      const enhancedPrompt = buildEnhancedPrompt(prompt, body.style, "1:1", false);
+      const limited = await applyRateLimit(request, env);
+      if (limited) return limited;
+
+      try {
+        const form = new FormData();
+        form.append("prompt", enhancedPrompt);
+        form.append("width", "512");
+        form.append("height", "512");
+        const serialized = new Response(form);
+        const result = await env.AI.run("@cf/black-forest-labs/flux-2-klein-4b", {
+          multipart: {
+            body: serialized.body,
+            contentType: serialized.headers.get("content-type")
+          }
+        });
+        if (!result || typeof result.image !== "string") {
+          return json({ error: "Klein 4B did not return a displayable image." }, 502);
+        }
+        const binary = atob(result.image);
+        const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
+        return new Response(bytes, {
+          headers: {
+            "content-type": "image/png",
+            "cache-control": "no-store",
+            "x-content-type-options": "nosniff",
+            "x-image-model": "flux-2-klein-4b"
+          }
+        });
+      } catch (error) {
+        console.error("FLUX.2 Klein 4B test failed", {
+          name: error?.name,
+          message: String(error?.message || "unknown").slice(0, 240)
+        });
+        return json({
+          error: "Klein 4B test failed. Check Cloudflare Observability > Logs."
+        }, 502);
+      }
+    }
+
     if (url.pathname === "/api/prepare" && request.method === "POST") {
       return preparePrompt(request, env);
     }
