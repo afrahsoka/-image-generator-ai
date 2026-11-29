@@ -1,0 +1,23 @@
+{
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/config-schema.json",
+  "name": "image-generator-ai-klein-test",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-28",
+  "workers_dev": true,
+  "ai": { "binding": "AI" },
+  "ratelimits": [
+    {
+      "name": "IMAGE_GENERATE_LIMITER",
+      "namespace_id": "28112026",
+      "simple": { "limit": 3, "period": 60 }
+    }
+  ],
+  "vars": {
+    "MODEL_TEST_ENABLED": "false"
+  },
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  }
+}
