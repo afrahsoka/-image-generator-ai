@@ -138,7 +138,6 @@ async function preparePrompt(force = false) {
         prompt,
         style,
         aspectRatio: aspectEl.value,
-        resolution: resolutionEl.value,
         characterLocked: Boolean(lockedCharacter)
       })
     });
@@ -248,6 +247,7 @@ async function generate() {
         englishSubject: prepared.englishSubject,
         style: styleEl.value,
         aspectRatio: aspectEl.value,
+        resolution: resolutionEl.value,
         characterLocked: Boolean(lockedCharacter)
       })
     });
