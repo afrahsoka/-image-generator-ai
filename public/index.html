@@ -94,6 +94,14 @@
               <button type="button" class="prompt-chip" data-template="flower-garden">Flower Garden</button>
             </div>
           </div>
+          <div class="library-wrap">
+            <div class="section-title small-title"><span>Model Comparison — Fixed Test Prompts</span></div>
+            <div id="comparison-prompts" class="prompt-library">
+              <span class="section-hint">Loading the five standard comparison prompts…</span>
+            </div>
+            <p class="micro-note">Select the same test prompt for each model to keep the comparison consistent.</p>
+            <button id="download-scorecard" class="secondary-btn" type="button" disabled>Download Test Scorecard CSV</button>
+          </div>
           <label class="field-label" for="prompt">Image description</label>
           <textarea id="prompt" maxlength="3000" placeholder="English only: A tiny orange fox sitting beside a red mushroom in a magical forest..." rows="5"></textarea>
           <div class="field-foot"><span>Prompt Doctor checks your description before generation.</span><span id="char-count">0 / 3000</span></div>
