@@ -273,7 +273,7 @@ async function generate() {
     preview.classList.add("has-image");
     actions.classList.remove("hidden");
     download.href = currentUrl;
-    download.download = "image-generator-ai-" + resolutionEl.value + ".png";
+    download.download = "image-generator-ai-" + modelEl.value + "-" + resolutionEl.value + (generatedBlob.type === "image/jpeg" ? ".jpg" : ".png");
     previewTitle.textContent = "Image created";
     const modelName = response.headers.get("x-image-model") || modelEl.value;
     const dimensionsLabel = response.headers.get("x-image-dimensions") || "Model-default dimensions";
