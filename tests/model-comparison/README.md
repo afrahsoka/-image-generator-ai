@@ -14,6 +14,8 @@ The production branch and production Worker are not part of this test.
 ## Current implementation
 
 - The test UI has a model selector for Schnell and Klein 4B.
+- Five canonical prompts load from `public/model-comparison-prompts.json`; each button applies the matching prompt and style ID.
+- Successful test runs append metadata to this browser profile and can be exported as a CSV. Image scores remain blank until a person reviews the images.
 - The API accepts only the two listed model IDs.
 - The route remains protected by both `MODEL_TEST_ENABLED=true` and the private `MODEL_TEST_KEY`.
 - `wrangler.model-test.jsonc` keeps `MODEL_TEST_ENABLED=false` by default.
@@ -91,6 +93,10 @@ Weighted score = sum(category score × weight) / 100.
 - [x] Separate Schnell JSON and Klein multipart request paths added
 - [x] Model-specific output-control warnings added
 - [x] Test route remains disabled by default
+- [x] Manual GitHub Actions deployment workflow added; it deploys only when manually dispatched
+- [x] CSV export captures model, prompt ID, timing, format, and reported dimensions
+- [ ] Configure GitHub repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`; add `MODEL_TEST_KEY` only when enabling generation
+- [ ] Manually deploy isolated test Worker (generation disabled unless explicitly selected in the workflow)
 - [ ] Deploy isolated test Worker
 - [ ] Verify health endpoint and secrets without invoking a model
 - [ ] Obtain explicit approval and run the 10 image tests
