@@ -8,19 +8,18 @@ This test configuration is separate from the production Worker.
 - Output is fixed to 512x512 for a controlled, lower-resolution comparison.
 - The test route is disabled by default.
 - The test route requires both `MODEL_TEST_ENABLED=true` and a secret named `MODEL_TEST_KEY`.
-- It shares the existing 3-requests-per-minute rate-limit namespace.
+- It uses a separate 3-requests-per-minute rate-limit namespace, isolated from production.
 - No model inference occurs during deployment or health checks.
 
 ## Deploy the isolated test Worker
 
 Run these commands from this branch only:
 
-1. `npx wrangler deploy --config wrangler.model-test.jsonc`
-2. `npx wrangler secret put MODEL_TEST_KEY --config wrangler.model-test.jsonc`
+1. In GitHub repository Settings → Secrets and variables → Actions, add `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and `MODEL_TEST_KEY` as repository secrets. Keep the values private.
+2. On the default branch, open Actions → Deploy isolated Klein 4B test Worker → Run workflow. This deploys the separate Worker with generation disabled and installs the test key.
+3. Only when ready to spend free Workers AI Neurons, change `MODEL_TEST_ENABLED` from `false` to `true` in `wrangler.model-test.jsonc` on the test branch, then run the workflow again.
 
-Then change `MODEL_TEST_ENABLED` from `false` to `true` in `wrangler.model-test.jsonc` and deploy again:
-
-`npx wrangler deploy --config wrangler.model-test.jsonc`
+The workflow lives on `main` only so GitHub can expose the manual Run workflow control. It checks out and deploys the isolated test branch using the separate Worker name; it does not deploy the production Worker.
 
 Do not deploy with the production `wrangler.jsonc` for this test.
 
