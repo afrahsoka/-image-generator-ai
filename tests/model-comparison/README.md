@@ -94,6 +94,7 @@ Weighted score = sum(category score × weight) / 100.
 - [x] Model-specific output-control warnings added
 - [x] Test route remains disabled by default
 - [x] Manual GitHub Actions deployment workflow added; it deploys only when manually dispatched
+- [x] No-inference CI validation workflow added for JavaScript syntax and JSON configuration
 - [x] CSV export captures model, prompt ID, timing, format, and reported dimensions
 - [ ] Configure GitHub repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`; add `MODEL_TEST_KEY` only when enabling generation
 - [ ] Manually deploy isolated test Worker (generation disabled unless explicitly selected in the workflow)
