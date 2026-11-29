@@ -31,7 +31,15 @@
         <div class="controls">
           <div class="options-grid">
             <div>
-              <label class="field-label" for="style">1. Choose one visual style</label>
+              <label class="field-label" for="model">1. Select test model</label>
+              <select id="model">
+                <option value="flux-2-klein-4b" selected>FLUX.2 Klein 4B</option>
+                <option value="flux-1-schnell">FLUX.1 Schnell</option>
+              </select>
+              <p class="lock-note" id="model-capability-note">Klein supports requested dimensions. Schnell uses its model-default output size.</p>
+            </div>
+            <div>
+              <label class="field-label" for="style">2. Choose one visual style</label>
               <select id="style" required>
                 <option value="" selected disabled>Choose a style</option>
                 <option value="3d">🔒 3D — Dimensional Render</option>
