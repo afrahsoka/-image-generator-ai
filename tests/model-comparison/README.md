@@ -97,7 +97,6 @@ Weighted score = sum(category score × weight) / 100.
 - [x] CSV export captures model, prompt ID, timing, format, and reported dimensions
 - [ ] Configure GitHub repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`; add `MODEL_TEST_KEY` only when enabling generation
 - [ ] Manually deploy isolated test Worker (generation disabled unless explicitly selected in the workflow)
-- [ ] Deploy isolated test Worker
 - [ ] Verify health endpoint and secrets without invoking a model
 - [ ] Obtain explicit approval and run the 10 image tests
 - [ ] Review images and complete scorecard
