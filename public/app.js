@@ -3,6 +3,8 @@ const styleEl = document.querySelector("#style");
 const modelEl = document.querySelector("#model");
 const modelCapabilityNote = document.querySelector("#model-capability-note");
 const dimensionsNote = document.querySelector("#dimensions-note");
+const comparisonPromptsEl = document.querySelector("#comparison-prompts");
+const scorecardButton = document.querySelector("#download-scorecard");
 const aspectEl = document.querySelector("#aspect");
 const resolutionEl = document.querySelector("#resolution");
 const testAccessKeyEl = document.querySelector("#test-access-key");
@@ -30,6 +32,10 @@ let currentUrl = null;
 let lockedCharacter = null;
 let preparedPrompt = null;
 let preparing = false;
+let currentTestId = "CUSTOM";
+let generationStartedAt = 0;
+let comparisonResults = [];
+const SCORECARD_STORAGE_KEY = "image-generator-ai-model-scorecard-v1";
 const CHARACTER_STORAGE_KEY = "image-generator-ai-character-v1";
 
 const STYLE_LOCKS = {
@@ -67,6 +73,77 @@ const PROMPT_TEMPLATES = {
     prompt: "A cheerful flower garden filled with colorful simple flowers, butterflies, soft green leaves and a gentle sunny sky, delicate hand-painted details, child-friendly educational picture-book scene, balanced composition"
   }
 };
+
+const SCORECARD_COLUMNS = [
+  "run_id","model_id","model_name","test_id","style","prompt_sha256",
+  "requested_width","requested_height","actual_width","actual_height","seed",
+  "elapsed_ms","output_format","usage_or_cost","style_fidelity_1_10",
+  "detail_quality_1_10","prompt_adherence_1_10","color_lighting_1_10",
+  "artifact_control_1_10","weighted_score_1_10","review_notes"
+];
+
+function loadScorecard() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SCORECARD_STORAGE_KEY) || "[]");
+    comparisonResults = Array.isArray(saved) ? saved : [];
+  } catch {
+    comparisonResults = [];
+  }
+  if (scorecardButton) scorecardButton.disabled = comparisonResults.length === 0;
+}
+
+function recordComparisonResult(record) {
+  comparisonResults.push(record);
+  try { localStorage.setItem(SCORECARD_STORAGE_KEY, JSON.stringify(comparisonResults)); } catch {}
+  if (scorecardButton) scorecardButton.disabled = comparisonResults.length === 0;
+}
+
+function csvCell(value) {
+  const text = value == null ? "" : String(value);
+  return '"' + text.replace(/"/g, '""') + '"';
+}
+
+function exportScorecard() {
+  if (!comparisonResults.length) return;
+  const rows = [SCORECARD_COLUMNS.join(",")];
+  comparisonResults.forEach(record => {
+    rows.push(SCORECARD_COLUMNS.map(column => csvCell(record[column])).join(","));
+  });
+  const blob = new Blob([rows.join("\\n") + "\\n"], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "model-comparison-scorecard.csv";
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+async function loadComparisonPrompts() {
+  if (!comparisonPromptsEl) return;
+  try {
+    const response = await fetch("/model-comparison-prompts.json", { cache: "no-store" });
+    if (!response.ok) throw new Error("Prompt set unavailable.");
+    const data = await response.json();
+    comparisonPromptsEl.replaceChildren();
+    data.tests.forEach(test => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "prompt-chip";
+      button.textContent = test.style.toUpperCase() + " · " + test.id;
+      button.addEventListener("click", () => {
+        currentTestId = test.id;
+        styleEl.value = test.style;
+        promptEl.value = test.prompt;
+        preparedPrompt = null;
+        updatePromptDoctor();
+        preparePrompt();
+      });
+      comparisonPromptsEl.append(button);
+    });
+  } catch {
+    comparisonPromptsEl.textContent = "The fixed comparison prompts could not be loaded.";
+  }
+}
 
 const STYLE_LABELS = {
   "2d": "2D",
@@ -241,6 +318,7 @@ async function generate() {
     return;
   }
 
+  generationStartedAt = performance.now();
   setLoading(true);
   qualityCard.classList.add("hidden");
   try {
@@ -280,6 +358,37 @@ async function generate() {
     const dimensionsLabel = response.headers.get("x-image-dimensions") || "Model-default dimensions";
     previewHint.textContent = modelName + " · " + dimensionsLabel + (modelName === "flux-1-schnell" ? " · native output size; requested dimensions are not supported" : " · " + resolutionEl.value + " quality");
     showQualityScore(prepared.englishSubject, styleEl.value);
+    const requestedLongEdge = resolutionEl.value === "high" ? 1536 : 1024;
+    const requestedDimensions = {
+      "1:1": [requestedLongEdge, requestedLongEdge],
+      "9:16": [Math.round(requestedLongEdge * 9 / 16), requestedLongEdge],
+      "16:9": [requestedLongEdge, Math.round(requestedLongEdge * 9 / 16)],
+      "3:4": [Math.round(requestedLongEdge * 3 / 4), requestedLongEdge]
+    }[aspectEl.value] || ["", ""];
+    const actualDimensions = (response.headers.get("x-image-dimensions") || "").split("x");
+    recordComparisonResult({
+      run_id: new Date().toISOString(),
+      model_id: modelEl.value,
+      model_name: modelEl.value,
+      test_id: currentTestId,
+      style: styleEl.value,
+      prompt_sha256: "",
+      requested_width: requestedDimensions[0],
+      requested_height: requestedDimensions[1],
+      actual_width: actualDimensions.length === 2 ? actualDimensions[0] : "",
+      actual_height: actualDimensions.length === 2 ? actualDimensions[1] : "",
+      seed: modelEl.value === "flux-1-schnell" ? "not-supported" : "not-set",
+      elapsed_ms: Math.round(performance.now() - generationStartedAt),
+      output_format: generatedBlob.type,
+      usage_or_cost: "",
+      style_fidelity_1_10: "",
+      detail_quality_1_10: "",
+      prompt_adherence_1_10: "",
+      color_lighting_1_10: "",
+      artifact_control_1_10: "",
+      weighted_score_1_10: "",
+      review_notes: modelEl.value === "flux-1-schnell" ? "Native output dimensions; requested width/height unsupported." : ""
+    });
   } catch (error) {
     errorBox.textContent = error.message || "An unexpected error occurred.";
     errorBox.classList.remove("hidden");
@@ -385,10 +494,12 @@ document.querySelector("#copy-prompt").addEventListener("click", async () => {
 });
 
 promptEl.addEventListener("input", () => {
+  currentTestId = "CUSTOM";
   updatePromptDoctor();
 });
 promptEl.addEventListener("blur", () => preparePrompt());
 styleEl.addEventListener("change", () => {
+  currentTestId = "CUSTOM";
   preparedPrompt = null;
   updatePromptDoctor();
   preparePrompt();
@@ -418,6 +529,9 @@ function updateModelCapabilityNotes() {
 }
 modelEl.addEventListener("change", updateModelCapabilityNotes);
 updateModelCapabilityNotes();
+scorecardButton?.addEventListener("click", exportScorecard);
+loadScorecard();
+loadComparisonPrompts();
 testAccessKeyEl.addEventListener("input", updateGenerateState);
 button.addEventListener("click", generate);
 document.querySelector("#new-image").addEventListener("click", () => {
