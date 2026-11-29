@@ -242,6 +242,10 @@ export default {
       }
 
       const aspect = Object.hasOwn(ASPECT_PROMPTS, body.aspectRatio) ? body.aspectRatio : "1:1";
+      const requestedModel = body.model === "flux-1-schnell" ? "flux-1-schnell" : "flux-2-klein-4b";
+      const selectedModel = requestedModel === "flux-1-schnell"
+        ? "@cf/black-forest-labs/flux-1-schnell"
+        : MODEL;
       const resolution = body.resolution === "high" ? "high" : "standard";
       const longEdge = resolution === "high" ? 1536 : 1024;
       const dimensions = {
@@ -256,19 +260,31 @@ export default {
       if (limited) return limited;
 
       try {
-        const form = new FormData();
-        form.append("prompt", enhancedPrompt);
-        form.append("width", String(width));
-        form.append("height", String(height));
-        const serialized = new Response(form);
-        const result = await env.AI.run(MODEL, {
-          multipart: {
-            body: serialized.body,
-            contentType: serialized.headers.get("content-type")
-          }
-        });
+        let result;
+        let outputDimensions = "model-default";
+        if (requestedModel === "flux-1-schnell") {
+          // Official Workers AI schema for Schnell: prompt + steps only.
+          // It does not accept requested width, height, or seed controls.
+          result = await env.AI.run(selectedModel, {
+            prompt: enhancedPrompt,
+            steps: 4
+          });
+        } else {
+          const form = new FormData();
+          form.append("prompt", enhancedPrompt);
+          form.append("width", String(width));
+          form.append("height", String(height));
+          const serialized = new Response(form);
+          result = await env.AI.run(selectedModel, {
+            multipart: {
+              body: serialized.body,
+              contentType: serialized.headers.get("content-type")
+            }
+          });
+          outputDimensions = width + "x" + height;
+        }
         if (!result || typeof result.image !== "string") {
-          return json({ error: "Klein 4B did not return a displayable image. Please try again." }, 502);
+          return json({ error: selectedModel + " did not return a displayable image." }, 502);
         }
         const binary = atob(result.image);
         const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
@@ -277,17 +293,18 @@ export default {
             "content-type": "image/png",
             "cache-control": "no-store",
             "x-content-type-options": "nosniff",
-            "x-image-model": "flux-2-klein-4b",
-            "x-image-dimensions": width + "x" + height
+            "x-image-model": requestedModel,
+            "x-image-dimensions": outputDimensions
           }
         });
       } catch (error) {
-        console.error("FLUX.2 Klein 4B generation failed", {
+        console.error("Model comparison generation failed", {
+          model: requestedModel,
           name: error?.name,
           message: String(error?.message || "unknown").slice(0, 240)
         });
         return json({
-          error: "Klein 4B image generation failed. Check Cloudflare Observability > Logs."
+          error: "Image generation failed for " + requestedModel + ". Check Cloudflare Observability > Logs."
         }, 502);
       }
     }
