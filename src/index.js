@@ -93,7 +93,8 @@ export default {
             }
           });
         }
-      } catch {
+      } catch (error) {
+        console.error("Image generation rate-limit check failed", { name: error?.name, message: String(error?.message || "unknown").slice(0, 200) });
         return json({ error: "تعذر التحقق من حدّ الاستعمال. لم يتم إرسال طلب التوليد." }, 503);
       }
 
@@ -117,9 +118,10 @@ export default {
             "x-content-type-options": "nosniff"
           }
         });
-      } catch {
+      } catch (error) {
+        console.error("Workers AI image generation failed", { name: error?.name, message: String(error?.message || "unknown").slice(0, 240) });
         return json({
-          error: "تعذر توليد الصورة حالياً. قد تكون الحصة المجانية مستهلكة أو الخدمة غير متاحة."
+          error: "تعذر توليد الصورة حالياً. قد تكون حصة Workers AI غير متاحة أو وقع خطأ في النموذج. راجع Observability > Logs لمعرفة السبب."
         }, 502);
       }
     }
