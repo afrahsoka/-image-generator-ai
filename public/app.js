@@ -267,7 +267,12 @@ async function generate() {
     preview.classList.add("has-image");
     actions.classList.remove("hidden");
     download.href = currentUrl;
-    download.download = "image-generator-ai.jpg";
+    const imageExtension = ({
+      "image/png": "png",
+      "image/jpeg": "jpg",
+      "image/webp": "webp"
+    })[generatedBlob.type] || "img";
+    download.download = `image-generator-ai.${imageExtension}`;
     previewTitle.textContent = "Image created";
     previewHint.textContent = "Original generated image · no blurred extension or added border";
     showQualityScore(prepared.englishSubject, styleEl.value);
