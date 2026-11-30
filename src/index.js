@@ -16,6 +16,23 @@ function hasArabic(text) {
   return /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(text);
 }
 
+function detectImageMime(bytes) {
+  if (bytes.length >= 8 &&
+      bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4E && bytes[3] === 0x47 &&
+      bytes[4] === 0x0D && bytes[5] === 0x0A && bytes[6] === 0x1A && bytes[7] === 0x0A) {
+    return "image/png";
+  }
+  if (bytes.length >= 3 && bytes[0] === 0xFF && bytes[1] === 0xD8 && bytes[2] === 0xFF) {
+    return "image/jpeg";
+  }
+  if (bytes.length >= 12 &&
+      bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 &&
+      bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50) {
+    return "image/webp";
+  }
+  return null;
+}
+
 const STYLE_PROMPTS = {
   "3d": "Premium high-end 3D animated character render, fully dimensional sculpted geometry, beautifully rounded but anatomically coherent forms, realistic detailed fur strands and soft fluffy textures where applicable, physically based materials, subtle subsurface scattering, natural reflections, rich ambient occlusion, soft global illumination, realistic contact shadows, cinematic three-point lighting, carefully controlled highlights, strong foreground and background depth, professional character rendering, refined surface details, natural proportions, visually rich and polished 3D storybook aesthetic. The subject must look like a real three-dimensional object, not a flat illustration or a 2D cartoon.",
   "2d": "Professional hand-crafted 2D children's book illustration with a clearly flat graphic look, confident clean dark or color-matched outlines, simplified appealing shapes, deliberate silhouette design, solid carefully chosen color blocks, restrained two-tone cel shading, subtle paper grain, balanced editorial composition, consistent line weight, charming expressive details, polished print-ready artwork. Keep the image unmistakably two-dimensional with no volumetric 3D forms, no realistic camera effects, no photographic textures, and no glossy 3D lighting.",
@@ -174,9 +191,13 @@ export default {
         }
         const binary = atob(result.image);
         const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
+        const imageMime = detectImageMime(bytes);
+        if (!imageMime) {
+          return json({ error: "The image model returned an unsupported image format." }, 502);
+        }
         return new Response(bytes, {
           headers: {
-            "content-type": "image/jpeg",
+            "content-type": imageMime,
             "cache-control": "no-store",
             "x-content-type-options": "nosniff"
           }
