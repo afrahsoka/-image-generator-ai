@@ -1,7 +1,7 @@
 {
   "name": "Image Generator AI",
   "short_name": "Image AI",
-  "description": "English AI image generation studio",
+  "description": "Kids educational image studio for non-living objects, plants, shapes, and learning materials",
   "lang": "en",
   "dir": "ltr",
   "start_url": "/",
