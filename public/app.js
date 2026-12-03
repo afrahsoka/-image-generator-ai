@@ -51,8 +51,10 @@ function validatePrompt(prompt) {
   const audienceSafe = prompt
     .replace(/\bfor (?:young )?(?:children|kids)\b/gi, " ")
     .replace(/\b(?:child|kid)[ -]friendly\b/gi, " ")
-    .replace(/\bbaby (?:blue|pink)\b/gi, " ");
-  const cleaned = audienceSafe.replace(/\b(?:no|without|exclude|excluding|avoid|avoiding|free of)\s+(?:any\s+)?(?:[\w-]+\s+){0,2}/gi, " ");
+    .replace(/\bbaby (?:blue|pink)\b/gi, " ")
+    .replace(/\bbird['’]s-eye view\b/gi, "aerial view")
+    .replace(/\bfish-eye lens\b/gi, "wide-angle lens");
+  const cleaned = audienceSafe.replace(/\b(?:no|without|exclude|excluding|avoid|avoiding|free of)\s+(?:any\s+)?(?:[\w-]+(?:\s+[\w-]+){0,2})/gi, " ");
   return FORBIDDEN.test(cleaned);
 }
 
