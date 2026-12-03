@@ -22,10 +22,12 @@ function hasForbiddenSubject(text) {
   const audienceSafe = text
     .replace(/\bfor (?:young )?(?:children|kids)\b/gi, " ")
     .replace(/\b(?:child|kid)[ -]friendly\b/gi, " ")
-    .replace(/\bbaby (?:blue|pink)\b/gi, " ");
+    .replace(/\bbaby (?:blue|pink)\b/gi, " ")
+    .replace(/\bbird['’]s-eye view\b/gi, "aerial view")
+    .replace(/\bfish-eye lens\b/gi, "wide-angle lens");
   const tokens = audienceSafe.split(/(?<=[.!?;,])\s+/);
   return tokens.some(part => {
-    const cleaned = part.replace(/\b(?:no|without|exclude|excluding|avoid|avoiding|free of)\s+(?:any\s+)?(?:[\w-]+\s+){0,2}/gi, " ");
+    const cleaned = part.replace(/\b(?:no|without|exclude|excluding|avoid|avoiding|free of)\s+(?:any\s+)?(?:[\w-]+(?:\s+[\w-]+){0,2})/gi, " ");
     return FORBIDDEN_SUBJECTS.test(cleaned);
   });
 }
