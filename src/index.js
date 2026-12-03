@@ -16,11 +16,14 @@ function hasArabic(text) {
   return /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(text);
 }
 
-const FORBIDDEN_SUBJECTS = /\\b(humans?|people|persons?|men|women|girls?|boys?|children|kids|babies|infants|faces?|portraits?|mascots?|puppets?|dolls?|stuffed animals?|toys? shaped like (?:a )?(?:person|animal)|animals?|mammals?|birds?|fish|fishes|insects?|butterflies|bees|ants|spiders|snakes|lizards|frogs|fox(?:es)?|rabbits?|bunnies|bears?|cats?|dogs?|horses?|deer|lions?|tigers?|elephants?|monkeys?|owls?|parrots?|ducks?|chickens?|cows?|sheep|goats?|pigs?|whales?|dolphins?|sharks?|turtles?|crabs?|octopuses?)\\b/i;
+const FORBIDDEN_SUBJECTS = /\\b(humans?|people|persons?|men|women|girls?|boys?|children|child|bab(?:y|ies)|infants?|faces?|portraits?|mascots?|puppets?|dolls?|animals?|mammals?|birds?|fish|fishes|insects?|butterflies|bees|ants|spiders|snakes|lizards|frogs|fox(?:es)?|rabbits?|bunnies|bears?|cats?|dogs?|horses?|deer|lions?|tigers?|elephants?|monkeys?|owls?|parrots?|ducks?|chickens?|cows?|sheep|goats?|pigs?|whales?|dolphins?|sharks?|turtles?|crabs?|octopuses?)\\b/i;
 
 function hasForbiddenSubject(text) {
-  const normalized = text.replace(/\\b(no|without|exclude|excluding|avoid|avoiding|free of)\\s+(?:any\\s+)?/gi, "$1 ");
-  const tokens = normalized.split(/(?<=[.!?;,])\\s+/);
+  const audienceSafe = text
+    .replace(/\\bfor (?:young )?(?:children|kids)\\b/gi, " ")
+    .replace(/\\b(?:child|kid)[ -]friendly\\b/gi, " ")
+    .replace(/\\bbaby (?:blue|pink)\\b/gi, " ");
+  const tokens = audienceSafe.split(/(?<=[.!?;,])\\s+/);
   return tokens.some(part => {
     const cleaned = part.replace(/\\b(?:no|without|exclude|excluding|avoid|avoiding|free of)\\s+(?:any\\s+)?(?:[\\w-]+\\s+){0,2}/gi, " ");
     return FORBIDDEN_SUBJECTS.test(cleaned);
