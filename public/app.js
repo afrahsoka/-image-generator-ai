@@ -21,7 +21,7 @@ let currentUrl = null;
 let preparedPrompt = null;
 let preparing = false;
 
-const FORBIDDEN = /\\b(humans?|people|persons?|men|women|girls?|boys?|children|child|bab(?:y|ies)|infants?|faces?|portraits?|mascots?|puppets?|dolls?|animals?|mammals?|birds?|fish|fishes|insects?|butterflies|bees|ants|spiders|snakes|lizards|frogs|fox(?:es)?|rabbits?|bunnies|bears?|cats?|dogs?|horses?|deer|lions?|tigers?|elephants?|monkeys?|owls?|parrots?|ducks?|chickens?|cows?|sheep|goats?|pigs?|whales?|dolphins?|sharks?|turtles?|crabs?|octopuses?)\\b/i;
+const FORBIDDEN = /\b(humans?|people|persons?|men|women|girls?|boys?|children|child|bab(?:y|ies)|infants?|faces?|portraits?|mascots?|puppets?|dolls?|animals?|mammals?|birds?|fish|fishes|insects?|butterflies|bees|ants|spiders|snakes|lizards|frogs|fox(?:es)?|rabbits?|bunnies|bears?|cats?|dogs?|horses?|deer|lions?|tigers?|elephants?|monkeys?|owls?|parrots?|ducks?|chickens?|cows?|sheep|goats?|pigs?|whales?|dolphins?|sharks?|turtles?|crabs?|octopuses?)\b/i;
 
 const TEMPLATES = {
   alphabet: { style: "2d", prompt: "A large uppercase letter A made from colorful paper shapes, centered on a clean warm cream background, simple educational alphabet poster, generous whitespace, no extra lettering." },
@@ -49,10 +49,10 @@ function getPromptKey() {
 
 function validatePrompt(prompt) {
   const audienceSafe = prompt
-    .replace(/\\bfor (?:young )?(?:children|kids)\\b/gi, " ")
-    .replace(/\\b(?:child|kid)[ -]friendly\\b/gi, " ")
-    .replace(/\\bbaby (?:blue|pink)\\b/gi, " ");
-  const cleaned = audienceSafe.replace(/\\b(?:no|without|exclude|excluding|avoid|avoiding|free of)\\s+(?:any\\s+)?(?:[\\w-]+\\s+){0,2}/gi, " ");
+    .replace(/\bfor (?:young )?(?:children|kids)\b/gi, " ")
+    .replace(/\b(?:child|kid)[ -]friendly\b/gi, " ")
+    .replace(/\bbaby (?:blue|pink)\b/gi, " ");
+  const cleaned = audienceSafe.replace(/\b(?:no|without|exclude|excluding|avoid|avoiding|free of)\s+(?:any\s+)?(?:[\w-]+\s+){0,2}/gi, " ");
   return FORBIDDEN.test(cleaned);
 }
 
