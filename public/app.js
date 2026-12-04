@@ -21,43 +21,20 @@ let currentUrl = null;
 let preparedPrompt = null;
 let preparing = false;
 
-const FORBIDDEN = /\\b(humans?|people|persons?|men|women|girls?|boys?|kids?|children|child|bab(?:y|ies)|infants?|faces?|portraits?|mascots?|puppets?|dolls?|figurines?|action figures?|characters?|creatures?|teachers?|educators?|students?|instructors?|parents?|adults?|animals?|mammals?|birds?|fish|fishes|insects?|butterflies|bees|ants|spiders|snakes|lizards|frogs|fox(?:es)?|rabbits?|bunnies|bears?|cats?|dogs?|horses?|deer|lions?|tigers?|elephants?|monkeys?|owls?|parrots?|ducks?|chickens?|cows?|sheep|goats?|pigs?|whales?|dolphins?|sharks?|turtles?|crabs?|octopuses?|dinosaurs?|unicorns?|dragons?|mermaids?|fairies?|elves?|centaurs?|monsters?|zombies?|ghosts?|pets?|wildlife)\\b/i;
-
-const TEMPLATES = {
-  alphabet: { style: "2d", prompt: "A large uppercase letter A made from colorful paper shapes, centered on a clean warm cream background, simple educational alphabet poster, generous whitespace, no extra lettering." },
-  numbers: { style: "3d", prompt: "A large friendly three-dimensional number 5 made from smooth pastel blocks, centered on a clean cream background, simple counting lesson design, soft studio lighting." },
-  colors: { style: "2d", prompt: "A neat educational color palette with six large clearly separated color swatches arranged in a simple grid, clean flat vector design, warm cream background, no words." },
-  shapes: { style: "3d", prompt: "A clear educational arrangement of a sphere, cube, cone, cylinder, triangle, and circle, each separated with generous spacing, soft pastel materials, clean cream background." },
-  nature: { style: "watercolor", prompt: "A gentle watercolor study of a flowering plant with visible roots, stem, leaves, and blossoms, labeled-space layout without text, textured paper, soft natural palette." },
-  objects: { style: "product", prompt: "A tidy still-life arrangement of school supplies: notebook, pencil, ruler, eraser, and sharpener, photographed on a clean pastel desk with soft daylight." },
-  patterns: { style: "2d", prompt: "A seamless educational pattern made from repeating circles, triangles, squares, dots, and curved lines, balanced pastel colors, crisp flat vector artwork." },
-  worksheets: { style: "2d", prompt: "A printable preschool worksheet with large simple geometric shapes to trace, dotted tracing paths, three clearly separated activity areas, generous blank writing space, black outlines on white paper, no words." }
-};
-
-const STYLE_LABELS = {
-  "3d": "Premium 3D Objects",
-  "2d": "Flat 2D Vector",
-  realistic: "Realistic Photography",
-  watercolor: "Watercolor Nature",
-  anime: "Anime-inspired 2D (objects only)",
-  product: "Product Photography"
-};
-
-function getPromptKey() {
-  return [promptEl.value.trim(), styleEl.value, aspectEl.value, categoryEl.value, ageEl.value].join("|");
-}
-
+const FORBIDDEN = /\b(humans?|people|persons?|men|women|girls?|boys?|kids?|children|child|bab(?:y|ies)|infants?|faces?|portraits?|mascots?|puppets?|dolls?|figurines?|action figures?|characters?|creatures?|teachers?|educators?|students?|instructors?|parents?|adults?|animals?|mammals?|birds?|fish|fishes|insects?|butterflies|bees|ants|spiders|snakes|lizards|frogs|fox(?:es)?|rabbits?|bunnies|bears?|cats?|dogs?|horses?|deer|lions?|tigers?|elephants?|monkeys?|owls?|parrots?|ducks?|chickens?|cows?|sheep|goats?|pigs?|whales?|dolphins?|sharks?|turtles?|crabs?|octopuses?|dinosaurs?|unicorns?|dragons?|mermaids?|fairies?|elves?|centaurs?|monsters?|zombies?|ghosts?|pets?|wildlife)\b/i;
+function validatePrompt(prompt) {
   const audienceSafe = prompt
-    .replace(/\bfor (?:young )?(?:children|kids)\b/gi, " ")
+    .replace(/\bfor (?:young )?(?:children|kids|students|learners)\b/gi, " ")
     .replace(/\b(?:child|kid)[ -]friendly\b/gi, " ")
     .replace(/\bbaby (?:blue|pink)\b/gi, " ")
     .replace(/\bbird['’]s-eye view\b/gi, "aerial view")
     .replace(/\bfish-eye lens\b/gi, "wide-angle lens");
   const tokens = audienceSafe.split(/(?<=[.!?;,])\s+/);
   return tokens.some(part => {
-    const cleaned = part.replace(/\b(?:no|without|exclude|excluding|avoid|avoiding|free of)\s+(?:any\s+)?(?:humans?|people|persons?|men|women|girls?|boys?|kids?|children|child|bab(?:y|ies)|infants?|faces?|portraits?|mascots?|puppets?|dolls?|figurines?|action figures?|characters?|creatures?|animals?|mammals?|birds?|fish|fishes|insects?|butterflies|bees|ants|spiders|snakes|lizards|frogs|fox(?:es)?|rabbits?|bunnies|bears?|cats?|dogs?|horses?|deer|lions?|tigers?|elephants?|monkeys?|owls?|parrots?|ducks?|chickens?|cows?|sheep|goats?|pigs?|whales?|dolphins?|sharks?|turtles?|crabs?|octopuses?|dinosaurs?|unicorns?|dragons?|mermaids?|fairies?|elves?|centaurs?|monsters?|zombies?|ghosts?|pets?|wildlife)\b/gi, " ");
+    const cleaned = part.replace(/\b(?:no|without|exclude|excluding|avoid|avoiding|free of)\s+(?:any\s+)?(?:humans?|people|persons?|men|women|girls?|boys?|kids?|children|child|bab(?:y|ies)|infants?|faces?|portraits?|mascots?|puppets?|dolls?|figurines?|action figures?|characters?|creatures?|teachers?|educators?|students?|instructors?|parents?|adults?|animals?|mammals?|birds?|fish|fishes|insects?|butterflies|bees|ants|spiders|snakes|lizards|frogs|fox(?:es)?|rabbits?|bunnies|bears?|cats?|dogs?|horses?|deer|lions?|tigers?|elephants?|monkeys?|owls?|parrots?|ducks?|chickens?|cows?|sheep|goats?|pigs?|whales?|dolphins?|sharks?|turtles?|crabs?|octopuses?|dinosaurs?|unicorns?|dragons?|mermaids?|fairies?|elves?|centaurs?|monsters?|zombies?|ghosts?|pets?|wildlife)\b/gi, " ");
     return FORBIDDEN.test(cleaned);
   });
+}
 
 function getWarnings(prompt) {
   const warnings = [];
