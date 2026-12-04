@@ -47,16 +47,17 @@ function getPromptKey() {
   return [promptEl.value.trim(), styleEl.value, aspectEl.value, categoryEl.value, ageEl.value].join("|");
 }
 
-function validatePrompt(prompt) {
   const audienceSafe = prompt
     .replace(/\bfor (?:young )?(?:children|kids)\b/gi, " ")
     .replace(/\b(?:child|kid)[ -]friendly\b/gi, " ")
     .replace(/\bbaby (?:blue|pink)\b/gi, " ")
     .replace(/\bbird['’]s-eye view\b/gi, "aerial view")
     .replace(/\bfish-eye lens\b/gi, "wide-angle lens");
-  const cleaned = audienceSafe.replace(/\b(?:no|without|exclude|excluding|avoid|avoiding|free of)\s+(?:any\s+)?(?:[\w-]+(?:\s+[\w-]+){0,2})/gi, " ");
-  return FORBIDDEN.test(cleaned);
-}
+  const tokens = audienceSafe.split(/(?<=[.!?;,])\s+/);
+  return tokens.some(part => {
+    const cleaned = part.replace(/\b(?:no|without|exclude|excluding|avoid|avoiding|free of)\s+(?:any\s+)?(?:humans?|people|persons?|men|women|girls?|boys?|kids?|children|child|bab(?:y|ies)|infants?|faces?|portraits?|mascots?|puppets?|dolls?|figurines?|action figures?|characters?|creatures?|animals?|mammals?|birds?|fish|fishes|insects?|butterflies|bees|ants|spiders|snakes|lizards|frogs|fox(?:es)?|rabbits?|bunnies|bears?|cats?|dogs?|horses?|deer|lions?|tigers?|elephants?|monkeys?|owls?|parrots?|ducks?|chickens?|cows?|sheep|goats?|pigs?|whales?|dolphins?|sharks?|turtles?|crabs?|octopuses?|dinosaurs?|unicorns?|dragons?|mermaids?|fairies?|elves?|centaurs?|monsters?|zombies?|ghosts?|pets?|wildlife)\b/gi, " ");
+    return FORBIDDEN.test(cleaned);
+  });
 
 function getWarnings(prompt) {
   const warnings = [];
