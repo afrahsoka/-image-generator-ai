@@ -16,7 +16,7 @@ function hasArabic(text) {
   return /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(text);
 }
 
-const FORBIDDEN_SUBJECTS = /\b(humans?|people|persons?|men|women|girls?|boys?|kids?|children|child|bab(?:y|ies)|infants?|faces?|portraits?|mascots?|puppets?|dolls?|figurines?|action figures?|characters?|animals?|mammals?|birds?|fish|fishes|insects?|butterflies|bees|ants|spiders|snakes|lizards|frogs|fox(?:es)?|rabbits?|bunnies|bears?|cats?|dogs?|horses?|deer|lions?|tigers?|elephants?|monkeys?|owls?|parrots?|ducks?|chickens?|cows?|sheep|goats?|pigs?|whales?|dolphins?|sharks?|turtles?|crabs?|octopuses?|dinosaurs?|unicorns?|dragons?|mermaids?|fairies?|elves?|centaurs?|monsters?|zombies?|ghosts?|pets?|wildlife)\b/i;
+const FORBIDDEN_SUBJECTS = /\\b(humans?|people|persons?|men|women|girls?|boys?|kids?|children|child|bab(?:y|ies)|infants?|faces?|portraits?|mascots?|puppets?|dolls?|figurines?|action figures?|characters?|creatures?|teachers?|educators?|students?|instructors?|parents?|adults?|animals?|mammals?|birds?|fish|fishes|insects?|butterflies|bees|ants|spiders|snakes|lizards|frogs|fox(?:es)?|rabbits?|bunnies|bears?|cats?|dogs?|horses?|deer|lions?|tigers?|elephants?|monkeys?|owls?|parrots?|ducks?|chickens?|cows?|sheep|goats?|pigs?|whales?|dolphins?|sharks?|turtles?|crabs?|octopuses?|dinosaurs?|unicorns?|dragons?|mermaids?|fairies?|elves?|centaurs?|monsters?|zombies?|ghosts?|pets?|wildlife)\\b/i;
   const audienceSafe = text
     .replace(/\bfor (?:young )?(?:children|kids)\b/gi, " ")
     .replace(/\b(?:child|kid)[ -]friendly\b/gi, " ")
