@@ -137,7 +137,9 @@ async function preparePrompt(request, env) {
     return json({ error: "Invalid request." }, 400);
   }
 
-  if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "Invalid request body." }, 400);\n\n  const originalPrompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
+  if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "Invalid request body." }, 400);
+
+  const originalPrompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
   if (originalPrompt.length < 3) return json({ error: "Enter an image description first." }, 400);
   if (originalPrompt.length > MAX_PROMPT_LENGTH) return json({ error: "Prompt is too long. Keep it under 3,000 characters." }, 400);
   if (hasArabic(originalPrompt)) return json({ error: "English prompts only. Please rewrite your image description in English." }, 400);
@@ -180,7 +182,9 @@ export default {
         return json({ error: "Invalid request." }, 400);
       }
 
-      if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "Invalid request body." }, 400);\n\n      const prompt = typeof body.englishSubject === "string" ? body.englishSubject.trim() : "";
+      if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "Invalid request body." }, 400);
+
+      const prompt = typeof body.englishSubject === "string" ? body.englishSubject.trim() : "";
       if (prompt.length < 3) return json({ error: "Prepare an English prompt before generating." }, 400);
       if (prompt.length > MAX_PROMPT_LENGTH) return json({ error: "Prompt is too long. Keep it under 3,000 characters." }, 400);
       if (hasArabic(prompt)) return json({ error: "Arabic text cannot be sent to the image model. Translate the prompt to English first." }, 400);
