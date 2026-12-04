@@ -17,7 +17,6 @@ function hasArabic(text) {
 }
 
 const FORBIDDEN_SUBJECTS = /\b(humans?|people|persons?|men|women|girls?|boys?|kids?|children|child|bab(?:y|ies)|infants?|faces?|portraits?|mascots?|puppets?|dolls?|figurines?|action figures?|characters?|animals?|mammals?|birds?|fish|fishes|insects?|butterflies|bees|ants|spiders|snakes|lizards|frogs|fox(?:es)?|rabbits?|bunnies|bears?|cats?|dogs?|horses?|deer|lions?|tigers?|elephants?|monkeys?|owls?|parrots?|ducks?|chickens?|cows?|sheep|goats?|pigs?|whales?|dolphins?|sharks?|turtles?|crabs?|octopuses?|dinosaurs?|unicorns?|dragons?|mermaids?|fairies?|elves?|centaurs?|monsters?|zombies?|ghosts?|pets?|wildlife)\b/i;
-function hasForbiddenSubject(text) {
   const audienceSafe = text
     .replace(/\bfor (?:young )?(?:children|kids)\b/gi, " ")
     .replace(/\b(?:child|kid)[ -]friendly\b/gi, " ")
@@ -26,10 +25,9 @@ function hasForbiddenSubject(text) {
     .replace(/\bfish-eye lens\b/gi, "wide-angle lens");
   const tokens = audienceSafe.split(/(?<=[.!?;,])\s+/);
   return tokens.some(part => {
-    const cleaned = part.replace(/\b(?:no|without|exclude|excluding|avoid|avoiding|free of)\s+(?:any\s+)?(?:[\w-]+(?:\s+[\w-]+){0,2})/gi, " ");
+    const cleaned = part.replace(/\b(?:no|without|exclude|excluding|avoid|avoiding|free of)\s+(?:any\s+)?(?:humans?|people|persons?|men|women|girls?|boys?|kids?|children|child|bab(?:y|ies)|infants?|faces?|portraits?|mascots?|puppets?|dolls?|figurines?|action figures?|characters?|creatures?|animals?|mammals?|birds?|fish|fishes|insects?|butterflies|bees|ants|spiders|snakes|lizards|frogs|fox(?:es)?|rabbits?|bunnies|bears?|cats?|dogs?|horses?|deer|lions?|tigers?|elephants?|monkeys?|owls?|parrots?|ducks?|chickens?|cows?|sheep|goats?|pigs?|whales?|dolphins?|sharks?|turtles?|crabs?|octopuses?|dinosaurs?|unicorns?|dragons?|mermaids?|fairies?|elves?|centaurs?|monsters?|zombies?|ghosts?|pets?|wildlife)\b/gi, " ");
     return FORBIDDEN_SUBJECTS.test(cleaned);
   });
-}
 
 function detectImageMime(bytes) {
   if (bytes.length >= 8 &&
