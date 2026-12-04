@@ -16,8 +16,7 @@ function hasArabic(text) {
   return /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(text);
 }
 
-const FORBIDDEN_SUBJECTS = /\b(humans?|people|persons?|men|women|girls?|boys?|children|child|bab(?:y|ies)|infants?|faces?|portraits?|mascots?|puppets?|dolls?|animals?|mammals?|birds?|fish|fishes|insects?|butterflies|bees|ants|spiders|snakes|lizards|frogs|fox(?:es)?|rabbits?|bunnies|bears?|cats?|dogs?|horses?|deer|lions?|tigers?|elephants?|monkeys?|owls?|parrots?|ducks?|chickens?|cows?|sheep|goats?|pigs?|whales?|dolphins?|sharks?|turtles?|crabs?|octopuses?|dinosaurs?|unicorns?|dragons?|mermaids?|fairies?|elves?|centaurs?|monsters?|zombies?|ghosts?|pets?|wildlife)\b/i;
-
+const FORBIDDEN_SUBJECTS = /\\b(humans?|people|persons?|men|women|girls?|boys?|kids?|children|child|bab(?:y|ies)|infants?|faces?|portraits?|mascots?|puppets?|dolls?|figurines?|action figures?|characters?|animals?|mammals?|birds?|fish|fishes|insects?|butterflies|bees|ants|spiders|snakes|lizards|frogs|fox(?:es)?|rabbits?|bunnies|bears?|cats?|dogs?|horses?|deer|lions?|tigers?|elephants?|monkeys?|owls?|parrots?|ducks?|chickens?|cows?|sheep|goats?|pigs?|whales?|dolphins?|sharks?|turtles?|crabs?|octopuses?|dinosaurs?|unicorns?|dragons?|mermaids?|fairies?|elves?|centaurs?|monsters?|zombies?|ghosts?|pets?|wildlife)\\b/i;\n
 function hasForbiddenSubject(text) {
   const audienceSafe = text
     .replace(/\bfor (?:young )?(?:children|kids)\b/gi, " ")
@@ -138,7 +137,7 @@ async function preparePrompt(request, env) {
     return json({ error: "Invalid request." }, 400);
   }
 
-  const originalPrompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
+  if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "Invalid request body." }, 400);\n\n  const originalPrompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
   if (originalPrompt.length < 3) return json({ error: "Enter an image description first." }, 400);
   if (originalPrompt.length > MAX_PROMPT_LENGTH) return json({ error: "Prompt is too long. Keep it under 3,000 characters." }, 400);
   if (hasArabic(originalPrompt)) return json({ error: "English prompts only. Please rewrite your image description in English." }, 400);
@@ -181,7 +180,7 @@ export default {
         return json({ error: "Invalid request." }, 400);
       }
 
-      const prompt = typeof body.englishSubject === "string" ? body.englishSubject.trim() : "";
+      if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "Invalid request body." }, 400);\n\n      const prompt = typeof body.englishSubject === "string" ? body.englishSubject.trim() : "";
       if (prompt.length < 3) return json({ error: "Prepare an English prompt before generating." }, 400);
       if (prompt.length > MAX_PROMPT_LENGTH) return json({ error: "Prompt is too long. Keep it under 3,000 characters." }, 400);
       if (hasArabic(prompt)) return json({ error: "Arabic text cannot be sent to the image model. Translate the prompt to English first." }, 400);
