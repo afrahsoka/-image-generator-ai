@@ -50,3 +50,16 @@ Run `npm run deploy` only after reviewing the changes and confirming the intende
 - The Worker validates prompt length, English-only input, supported styles, and forbidden subject requests on both prompt preparation and generation routes.
 - Real image generation requires the Cloudflare Workers AI binding named `AI`.
 - The app does not store or upload reference images. No character-lock feature is included.
+
+
+## Printable Workbook Studio
+The browser-based Printable Workbook Studio creates original, text-and-shape-based multi-page activity packs without calling the image model. Available packs:
+- Complete Early Learning Pack
+- Early Literacy & Phonics
+- Early Math
+- Shapes & Thinking Skills
+- Plants & Nature Observation
+
+Each pack includes a cover, teacher/parent guide, relevant practice activities, and an answer key. Choose A4 or US Letter. The generated document opens in a new browser tab; use the browser print dialog and select **Save as PDF** or print on paper. This print-to-PDF workflow uses the browser and does not upload workbook content or require a paid PDF service.
+
+The first version uses original, deterministic activity templates. It is not yet a full curriculum-aligned worksheet authoring engine; review age suitability and answer keys before classroom distribution. The image generator remains separate and can still be used to create non-living visual assets for future workbook editions.
