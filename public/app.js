@@ -281,3 +281,23 @@ updatePromptDoctor();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
 }
+
+
+const workbookButton = document.querySelector("#create-workbook");
+if (workbookButton) {
+  workbookButton.addEventListener("click", () => {
+    const status = document.querySelector("#workbook-status");
+    const result = window.PrintableStudio?.create({
+      ageGroup: ageEl.value,
+      paperSize: document.querySelector("#paper-size").value,
+      packType: document.querySelector("#pack-type").value
+    });
+    if (!result?.ok) {
+      status.textContent = result?.error || "The printable builder is unavailable. Refresh the page and try again.";
+      status.classList.add("workbook-error");
+      return;
+    }
+    status.classList.remove("workbook-error");
+    status.textContent = result.pageCount + " pages prepared: " + result.title + ". In the print dialog, choose Save as PDF or print on paper.";
+  });
+}
