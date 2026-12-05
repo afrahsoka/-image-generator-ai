@@ -1,6 +1,8 @@
 const promptEl = document.querySelector("#prompt");
 const styleEl = document.querySelector("#style");
 const aspectEl = document.querySelector("#aspect");
+const categoryEl = document.querySelector("#category");
+const ageEl = document.querySelector("#age");
 const button = document.querySelector("#generate");
 const buttonLabel = document.querySelector("#button-label");
 const preview = document.querySelector("#preview");
@@ -12,144 +14,138 @@ const actions = document.querySelector("#result-actions");
 const download = document.querySelector("#download");
 const fixedPromptEl = document.querySelector("#fixed-prompt");
 const originalPromptEl = document.querySelector("#original-prompt");
-const translationStatus = document.querySelector("#translation-status");
+const statusEl = document.querySelector("#prompt-status");
 const warningsEl = document.querySelector("#doctor-warnings");
 const qualityCard = document.querySelector("#quality-card");
-const characterUpload = document.querySelector("#character-upload");
-const characterThumb = document.querySelector("#character-thumb");
-const characterStatus = document.querySelector("#character-status");
-const characterDescription = document.querySelector("#character-description");
-const unlockCharacter = document.querySelector("#unlock-character");
-
 let currentUrl = null;
-let lockedCharacter = null;
 let preparedPrompt = null;
 let preparing = false;
-const CHARACTER_STORAGE_KEY = "image-generator-ai-character-v1";
-
-const STYLE_LOCKS = {
-  "2d": "Flat 2D vector illustration only, clean lines, simple flat colors, no 3D, no dimensional rendering, no shadows, no photorealism.",
-  "3d": "Premium 3D animated character render only, soft sculpted 3D geometry, dimensional materials, soft global illumination, no 2D, no flat illustration, no vector art.",
-  realistic: "Professional photograph, photorealism only, lifelike materials and natural camera detail, no cartoon, no illustration, no anime.",
-  watercolor: "Traditional watercolor painting only, translucent pigment washes and textured paper, no 3D render, no photorealistic photography, no vector art.",
-  anime: "2D anime artwork only, clean expressive line art and controlled cel shading, no 3D render, no photorealistic photography.",
-  product: "Professional commercial product photograph only, realistic studio photography, no cartoon, no illustration, no 3D character render."
-};
-
-const PROMPT_TEMPLATES = {
-  "baby-fox": {
-    style: "3d",
-    prompt: "A tiny adorable orange baby fox sitting beside a small red mushroom in a magical green forest, fluffy soft fur, sweet expressive eyes, gentle curious expression, moss and tiny flowers, charming storybook environment, full body, centered subject, subject fills 60% of the frame"
-  },
-  "white-rabbit": {
-    style: "3d",
-    prompt: "A cute little white rabbit sitting in a sunny meadow among tiny daisies, soft fluffy fur, gentle friendly expression, pink inner ears, child-friendly educational storybook scene, full body, centered subject, subject fills 60% of the frame"
-  },
-  "tall-girl": {
-    style: "2d",
-    prompt: "A tall friendly girl character standing confidently in a simple cheerful classroom, colorful modest outfit, warm welcoming expression, clean shapes and clear readable silhouette, full body, centered subject, subject fills 60% of the frame"
-  },
-  "miss-berry": {
-    style: "3d",
-    prompt: "Miss Berry, the same kind educational teacher character, large brown eyes, round thin glasses, pink floral hijab with tiny white flowers and strawberry details, matching pink floral blouse, long blue denim skirt, strawberry heart brooch, warm welcoming expression, full body, centered subject, subject fills 60% of the frame"
-  },
-  villa: {
-    style: "realistic",
-    prompt: "A beautiful small family villa with a welcoming garden, pastel exterior, clear architectural details, soft daylight, flowers near the entrance, inviting peaceful atmosphere, centered building, balanced composition"
-  },
-  "flower-garden": {
-    style: "watercolor",
-    prompt: "A cheerful flower garden filled with colorful simple flowers, butterflies, soft green leaves and a gentle sunny sky, delicate hand-painted details, child-friendly educational picture-book scene, balanced composition"
-  }
-};
 
 const STYLE_LABELS = {
-  "2d": "2D",
-  "3d": "3D",
-  realistic: "Photorealistic",
-  watercolor: "Watercolor",
-  anime: "Anime 2D",
+  "3d": "Premium 3D Objects",
+  "2d": "Flat 2D Vector",
+  realistic: "Realistic Photography",
+  watercolor: "Watercolor Nature",
+  anime: "Anime-inspired 2D",
   product: "Product Photography"
 };
 
-function hasArabic(text) {
-  return /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(text);
+const TEMPLATES = {
+  alphabet: { style: "3d", prompt: "A large letter A made from smooth pastel geometric blocks, displayed alone on a clean cream studio background." },
+  numbers: { style: "3d", prompt: "A large number 3 beside three simple wooden counting cubes, neatly arranged on a pastel tabletop." },
+  colors: { style: "2d", prompt: "A clear educational palette of six distinct color swatches arranged in a balanced grid on a soft cream background." },
+  shapes: { style: "3d", prompt: "A neat collection of a sphere, cube, cone, and cylinder made from colorful matte material, evenly spaced on a plain background." },
+  nature: { style: "watercolor", prompt: "A botanical study of three simple flowers, green leaves, and stems on textured watercolor paper, with generous white space." },
+  objects: { style: "3d", prompt: "A neat still-life arrangement of school supplies including pencils, a ruler, an eraser, and a notebook on a pastel desk." },
+  patterns: { style: "2d", prompt: "A seamless decorative pattern made from repeating circles, triangles, curved lines, and balanced pastel colors." },
+  worksheets: { style: "2d", prompt: "A printable shape-matching worksheet with large empty geometric outlines, clear sections, and generous blank space for writing." }
+};
+
+function getPromptKey() {
+  return JSON.stringify({
+    prompt: promptEl.value.trim(),
+    style: styleEl.value,
+    aspect: aspectEl.value,
+    category: categoryEl.value,
+    age: ageEl.value
+  });
+}
+
+const FORBIDDEN = /\b(humans?|people|persons?|men|women|girls?|boys?|kids?|children|child|bab(?:y|ies)|infants?|faces?|portraits?|mascots?|puppets?|dolls?|figurines?|action figures?|characters?|creatures?|teachers?|educators?|students?|instructors?|parents?|adults?|animals?|mammals?|birds?|fish|fishes|insects?|butterflies|bees|ants|spiders|snakes|lizards|frogs|fox(?:es)?|rabbits?|bunnies|bears?|cats?|dogs?|horses?|deer|lions?|tigers?|elephants?|monkeys?|owls?|parrots?|ducks?|chickens?|cows?|sheep|goats?|pigs?|whales?|dolphins?|sharks?|turtles?|crabs?|octopuses?|dinosaurs?|unicorns?|dragons?|mermaids?|fairies?|elves?|centaurs?|monsters?|zombies?|ghosts?|pets?|wildlife)\b/i;
+function validatePrompt(prompt) {
+  const audienceSafe = prompt
+    .replace(/\bfor (?:young )?(?:children|kids|students|learners)\b/gi, " ")
+    .replace(/\b(?:child|kid)[ -]friendly\b/gi, " ")
+    .replace(/\bbaby (?:blue|pink)\b/gi, " ")
+    .replace(/\bbird['’]s-eye view\b/gi, "aerial view")
+    .replace(/\bfish-eye lens\b/gi, "wide-angle lens");
+  const tokens = audienceSafe.split(/(?<=[.!?;,])\s+/);
+  return tokens.some(part => {
+    const cleaned = part.replace(/\b(?:no|without|exclude|excluding|avoid|avoiding|free of)\s+(?:any\s+)?(?:humans?|people|persons?|men|women|girls?|boys?|kids?|children|child|bab(?:y|ies)|infants?|faces?|portraits?|mascots?|puppets?|dolls?|figurines?|action figures?|characters?|creatures?|teachers?|educators?|students?|instructors?|parents?|adults?|animals?|mammals?|birds?|fish|fishes|insects?|butterflies|bees|ants|spiders|snakes|lizards|frogs|fox(?:es)?|rabbits?|bunnies|bears?|cats?|dogs?|horses?|deer|lions?|tigers?|elephants?|monkeys?|owls?|parrots?|ducks?|chickens?|cows?|sheep|goats?|pigs?|whales?|dolphins?|sharks?|turtles?|crabs?|octopuses?|dinosaurs?|unicorns?|dragons?|mermaids?|fairies?|elves?|centaurs?|monsters?|zombies?|ghosts?|pets?|wildlife)\b/gi, " ");
+    return FORBIDDEN.test(cleaned);
+  });
 }
 
 function getWarnings(prompt) {
   const warnings = [];
+  if (validatePrompt(prompt)) warnings.push({ type: "danger", text: "Living creatures and human-like subjects are not allowed. Use non-living objects, plants, flowers, trees, shapes, or landscapes." });
   const has3d = /\b3d\b|three[- ]dimensional/i.test(prompt);
   const has2d = /\b2d\b|flat vector|flat illustration/i.test(prompt);
-  const hasIllustration = /\billustration\b|\bdrawing\b|\bvector\b/i.test(prompt);
-  const hasRealistic = /\brealistic\b|\bphotorealistic\b|\bphotograph\b|\bphoto\b/i.test(prompt);
-  if ((has3d && hasIllustration) || (has2d && hasRealistic)) {
-    warnings.push({ type: "danger", text: "You mixed 2D and 3D" });
-  }
-  const wordCount = prompt.trim() ? prompt.trim().split(/\s+/).length : 0;
-  if (wordCount > 60) warnings.push({ type: "warning", text: "Prompt too long" });
-  return { warnings, wordCount };
-}
-
-function getPromptKey() {
-  return [promptEl.value.trim(), styleEl.value, aspectEl.value, lockedCharacter ? "locked" : "unlocked"].join("|");
+  const hasPhoto = /\bphotograph|photorealistic|realistic photo\b/i.test(prompt);
+  if ((has3d && has2d) || (has2d && hasPhoto)) warnings.push({ type: "warning", text: "Your prompt contains mixed visual styles. Keep one style for a clearer result." });
+  if (prompt.trim().split(/\s+/).filter(Boolean).length > 65) warnings.push({ type: "warning", text: "Long prompts can be harder to control. Consider simplifying the description." });
+  return warnings;
 }
 
 function renderPromptPreview(prepared) {
   originalPromptEl.textContent = prepared.originalPrompt || promptEl.value.trim() || "Your original prompt will appear here.";
-  fixedPromptEl.textContent = prepared.finalPrompt || "Choose a style and enter a prompt to preview the final English prompt.";
+  fixedPromptEl.textContent = prepared.finalPrompt || "Choose a category, style, and prompt to preview the final prompt.";
 }
 
-async function preparePrompt(force = false) {
+function updateGenerateState() {
   const prompt = promptEl.value.trim();
-  const style = styleEl.value;
-  if (!prompt || !style || prompt.length < 3) {
+  const blocked = getWarnings(prompt).some(item => item.type === "danger");
+  button.disabled = prompt.length < 3 || !styleEl.value || blocked || preparing || button.dataset.loading === "true";
+}
+
+function updatePromptDoctor() {
+  const prompt = promptEl.value.trim();
+  document.querySelector("#char-count").textContent = promptEl.value.length + " / 3000";
+  const warnings = getWarnings(prompt);
+  warningsEl.replaceChildren();
+  warnings.forEach(item => {
+    const row = document.createElement("p");
+    row.className = "doctor-warning " + item.type;
+    row.textContent = item.text;
+    warningsEl.append(row);
+  });
+  originalPromptEl.textContent = prompt || "Your original prompt will appear here.";
+  if (!prompt || !styleEl.value) fixedPromptEl.textContent = "Choose a category, style, and prompt to preview the final prompt.";
+  if (preparedPrompt?.key !== getPromptKey()) {
     preparedPrompt = null;
-    renderPromptPreview({ originalPrompt: prompt, finalPrompt: "" });
-    updateGenerateState();
-    return null;
+    statusEl.textContent = "The prompt will be checked before generation.";
   }
-
-  originalPromptEl.textContent = prompt;
-  if (hasArabic(prompt)) {
-    preparedPrompt = null;
-    fixedPromptEl.textContent = "English only. Rewrite your description in English to prepare the final prompt.";
-    translationStatus.textContent = "Arabic is not supported. Please enter an English prompt.";
-    errorBox.textContent = "English prompts only. Please rewrite your image description in English.";
-    errorBox.classList.remove("hidden");
-    updateGenerateState();
-    return null;
-  }
-
-  const key = getPromptKey();
-  if (!force && preparedPrompt?.key === key) return preparedPrompt;
-  if (preparing) return null;
-
-  preparing = true;
-  translationStatus.textContent = "Preparing English prompt...";
-  fixedPromptEl.textContent = "Preparing your final English prompt...";
   updateGenerateState();
+}
 
+async function preparePrompt() {
+  const prompt = promptEl.value.trim();
+  if (prompt.length < 3 || !styleEl.value || getWarnings(prompt).some(item => item.type === "danger")) {
+    preparedPrompt = null;
+    updateGenerateState();
+    return null;
+  }
+  const key = getPromptKey();
+  if (preparedPrompt?.key === key) return preparedPrompt;
+  if (preparing) return null;
+  preparing = true;
+  statusEl.textContent = "Preparing your prompt...";
+  updateGenerateState();
   try {
     const response = await fetch("/api/prepare", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         prompt,
-        style,
+        style: styleEl.value,
         aspectRatio: aspectEl.value,
-        characterLocked: Boolean(lockedCharacter)
+        category: categoryEl.value,
+        ageGroup: ageEl.value
       })
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Could not prepare the prompt.");
+    if (key !== getPromptKey()) {
+      statusEl.textContent = "Your settings changed while the prompt was being checked. Generate again to prepare the latest version.";
+      return null;
+    }
     preparedPrompt = { ...data, key };
     renderPromptPreview(preparedPrompt);
-    translationStatus.textContent = "English prompt ready. Review it below.";
+    statusEl.textContent = "Prompt checked. Review the final version below.";
     return preparedPrompt;
   } catch (error) {
     preparedPrompt = null;
-    fixedPromptEl.textContent = "The final English prompt could not be prepared.";
-    translationStatus.textContent = "Prompt preparation failed.";
+    statusEl.textContent = "Prompt preparation failed.";
     errorBox.textContent = error.message || "Could not prepare the prompt.";
     errorBox.classList.remove("hidden");
     return null;
@@ -159,27 +155,13 @@ async function preparePrompt(force = false) {
   }
 }
 
-function updateGenerateState() {
-  const valid = Boolean(promptEl.value.trim().length >= 3 && styleEl.value);
-  button.disabled = !valid || button.dataset.loading === "true" || preparing;
-}
-
-function updatePromptDoctor() {
-  const prompt = promptEl.value.trim();
-  document.querySelector("#char-count").textContent = promptEl.value.length + " / 3000";
-  const { warnings } = getWarnings(prompt);
-  warningsEl.replaceChildren();
-  warnings.forEach(item => {
-    const row = document.createElement("p");
-    row.className = "doctor-warning " + item.type;
-    row.textContent = item.text;
-    warningsEl.append(row);
-  });
-  originalPromptEl.textContent = prompt || "Your original prompt will appear here.";
-  if (!prompt || !styleEl.value) fixedPromptEl.textContent = "Choose a style and enter a prompt to preview the final English prompt.";
-  if (preparedPrompt?.key !== getPromptKey()) {
-    preparedPrompt = null;
-    translationStatus.textContent = hasArabic(prompt) ? "English only. Please rewrite your description in English." : "Your English prompt will be prepared automatically.";
+function setLoading(loading) {
+  button.dataset.loading = loading ? "true" : "false";
+  buttonLabel.textContent = loading ? "Generating image..." : "Generate Image";
+  loader.classList.toggle("hidden", !loading);
+  if (loading && !currentUrl) {
+    previewTitle.textContent = "Creating your image";
+    previewHint.textContent = "This may take a little while.";
   }
   updateGenerateState();
 }
@@ -189,55 +171,28 @@ function clearPreviewImage() {
   preview.classList.remove("has-image");
 }
 
-function setLoading(loading) {
-  button.dataset.loading = loading ? "true" : "false";
-  updateGenerateState();
-  buttonLabel.textContent = loading ? "Generating image..." : "Generate Image";
-  loader.classList.toggle("hidden", !loading);
-  errorBox.classList.add("hidden");
-  if (loading && !currentUrl) {
-    previewTitle.textContent = "Creating your image";
-    previewHint.textContent = "This may take a little while.";
-  }
+function calculatePromptScore(prompt) {
+  const composition = Math.min(10, 6 + (/\b(centered|balanced|grid|spacing|layout|composition)\b/i.test(prompt) ? 2 : 0) + (/\bbackground|foreground\b/i.test(prompt) ? 1 : 0) + (prompt.split(/\s+/).length > 12 ? 1 : 0));
+  const lighting = Math.min(10, 6 + (/\b(light|lighting|sunlight|soft light|shadow|studio|daylight)\b/i.test(prompt) ? 2 : 0) + (/\bsoft|natural|balanced\b/i.test(prompt) ? 1 : 0) + (prompt.split(/\s+/).length > 12 ? 1 : 0));
+  const material = Math.min(10, 6 + (/\b(material|texture|paper|wood|metal|glass|fabric|watercolor|vector|photography)\b/i.test(prompt) ? 2 : 0) + (STYLE_LABELS[styleEl.value] ? 1 : 0) + (getWarnings(prompt).some(w => w.type === "warning") ? 0 : 1));
+  return { composition, lighting, material };
 }
 
-function calculatePromptScore(prompt, style) {
-  const anatomyTerms = /\b(full body|face|eyes|hands|feet|anatomy|proportions|limbs|character)\b/i;
-  const lightingTerms = /\b(light|lighting|sunlight|soft light|shadow|cinematic|studio|daylight|glow)\b/i;
-  const wordCount = prompt.trim().split(/\s+/).length;
-  const anatomy = Math.min(10, 6 + (anatomyTerms.test(prompt) ? 2 : 0) + (/\b(full body|correct anatomy|proportions)\b/i.test(prompt) ? 1 : 0) + (wordCount >= 12 ? 1 : 0));
-  const lighting = Math.min(10, 6 + (lightingTerms.test(prompt) ? 2 : 0) + (/\b(soft|balanced|natural|cinematic)\b/i.test(prompt) ? 1 : 0) + (wordCount >= 12 ? 1 : 0));
-  const { warnings } = getWarnings(prompt);
-  const consistency = warnings.some(w => w.type === "danger") ? 5 : 9;
-  let tip = "Your prompt is balanced. Add one detail about the character's expression or setting if needed.";
-  if (anatomy < 8) tip = "Describe the subject, body, and facial features more clearly to improve anatomy.";
-  else if (lighting < 8) tip = "Specify the lighting, such as soft morning light or balanced studio lighting.";
-  else if (consistency < 8) tip = "Remove conflicting style terms and keep one visual style.";
-  return { anatomy, lighting, consistency, label: STYLE_LABELS[style] || style, tip };
-}
-
-function showQualityScore(prompt, style) {
-  const score = calculatePromptScore(prompt, style);
-  document.querySelector("#anatomy-score").textContent = score.anatomy + "/10";
+function showQualityScore(prompt) {
+  const score = calculatePromptScore(prompt);
+  document.querySelector("#composition-score").textContent = score.composition + "/10";
   document.querySelector("#lighting-score").textContent = score.lighting + "/10";
-  document.querySelector("#style-score").textContent = score.label;
-  document.querySelector("#improvement-tip").textContent = "Tip: " + score.tip;
+  document.querySelector("#material-score").textContent = score.material + "/10";
+  document.querySelector("#improvement-tip").textContent = "Estimated from prompt wording only. This is not visual image analysis.";
   qualityCard.classList.remove("hidden");
 }
 
 async function generate() {
-  let prepared = preparedPrompt?.key === getPromptKey() ? preparedPrompt : await preparePrompt();
+  const prepared = preparedPrompt?.key === getPromptKey() ? preparedPrompt : await preparePrompt();
   if (!prepared) return;
-  await new Promise(resolve => requestAnimationFrame(resolve));
-
-  if (hasArabic(prepared.englishSubject)) {
-    errorBox.textContent = "English prompts only. Please rewrite your image description in English.";
-    errorBox.classList.remove("hidden");
-    return;
-  }
-
   setLoading(true);
   qualityCard.classList.add("hidden");
+  errorBox.classList.add("hidden");
   try {
     const response = await fetch("/api/generate", {
       method: "POST",
@@ -246,7 +201,8 @@ async function generate() {
         englishSubject: prepared.englishSubject,
         style: styleEl.value,
         aspectRatio: aspectEl.value,
-        characterLocked: Boolean(lockedCharacter)
+        category: categoryEl.value,
+        ageGroup: ageEl.value
       })
     });
     if (!response.ok) {
@@ -254,12 +210,11 @@ async function generate() {
       try { message = (await response.json()).error || message; } catch {}
       throw new Error(message);
     }
-
-    const generatedBlob = await response.blob();
-    if (!generatedBlob.type.startsWith("image/")) throw new Error("The server returned an invalid image.");
+    const blob = await response.blob();
+    if (!blob.type.startsWith("image/")) throw new Error("The server returned an invalid image.");
     clearPreviewImage();
     if (currentUrl) URL.revokeObjectURL(currentUrl);
-    currentUrl = URL.createObjectURL(generatedBlob);
+    currentUrl = URL.createObjectURL(blob);
     const image = document.createElement("img");
     image.src = currentUrl;
     image.alt = prepared.englishSubject;
@@ -267,15 +222,11 @@ async function generate() {
     preview.classList.add("has-image");
     actions.classList.remove("hidden");
     download.href = currentUrl;
-    const imageExtension = ({
-      "image/png": "png",
-      "image/jpeg": "jpg",
-      "image/webp": "webp"
-    })[generatedBlob.type] || "img";
-    download.download = `image-generator-ai.${imageExtension}`;
+    const ext = ({ "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" })[blob.type] || "img";
+    download.download = "image-generator-ai." + ext;
     previewTitle.textContent = "Image created";
-    previewHint.textContent = "Original generated image · no blurred extension or added border";
-    showQualityScore(prepared.englishSubject, styleEl.value);
+    previewHint.textContent = "Review the result before using it in learning materials.";
+    showQualityScore(prepared.englishSubject);
   } catch (error) {
     errorBox.textContent = error.message || "An unexpected error occurred.";
     errorBox.classList.remove("hidden");
@@ -286,83 +237,17 @@ async function generate() {
   }
 }
 
-function renderCharacter() {
-  if (!lockedCharacter) {
-    characterThumb.replaceChildren();
-    const placeholder = document.createElement("span");
-    placeholder.textContent = "♡";
-    characterThumb.append(placeholder);
-    characterStatus.textContent = "No saved character";
-    characterDescription.textContent = "Upload a reference image to save it on this device.";
-    unlockCharacter.classList.add("hidden");
-    return;
-  }
-  const image = document.createElement("img");
-  image.src = lockedCharacter;
-  image.alt = "Saved character reference";
-  characterThumb.replaceChildren(image);
-  characterStatus.textContent = "Character Locked";
-  characterDescription.textContent = "Saved on this device. Strong consistency instructions will be added to the prompt.";
-  unlockCharacter.classList.remove("hidden");
-}
-
-function loadSavedCharacter() {
-  try {
-    lockedCharacter = localStorage.getItem(CHARACTER_STORAGE_KEY);
-  } catch {
-    lockedCharacter = null;
-  }
-  renderCharacter();
-}
-
-characterUpload.addEventListener("change", async () => {
-  const file = characterUpload.files?.[0];
-  if (!file || !file.type.startsWith("image/")) return;
-  try {
-    const sourceUrl = URL.createObjectURL(file);
-    const image = new Image();
-    image.src = sourceUrl;
-    await image.decode();
-    const canvas = document.createElement("canvas");
-    const scale = Math.min(1, 512 / Math.max(image.naturalWidth, image.naturalHeight));
-    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
-    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
-    const context = canvas.getContext("2d");
-    context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    URL.revokeObjectURL(sourceUrl);
-    const compressed = canvas.toDataURL("image/jpeg", 0.78);
-    localStorage.setItem(CHARACTER_STORAGE_KEY, compressed);
-    lockedCharacter = compressed;
-    preparedPrompt = null;
-    renderCharacter();
-    updatePromptDoctor();
-    preparePrompt();
-  } catch {
-    errorBox.textContent = "Could not save the image. Try a smaller JPG or PNG image.";
-    errorBox.classList.remove("hidden");
-  } finally {
-    characterUpload.value = "";
-  }
-});
-
-unlockCharacter.addEventListener("click", () => {
-  try { localStorage.removeItem(CHARACTER_STORAGE_KEY); } catch {}
-  lockedCharacter = null;
-  preparedPrompt = null;
-  renderCharacter();
-  updatePromptDoctor();
-  preparePrompt();
-});
-
-document.querySelectorAll(".prompt-chip").forEach(chip => {
-  chip.addEventListener("click", () => {
-    const template = PROMPT_TEMPLATES[chip.dataset.template];
+document.querySelectorAll(".template-chip").forEach(chip => {
+  chip.addEventListener("click", async () => {
+    const category = chip.dataset.category;
+    const template = TEMPLATES[category];
     if (!template) return;
+    categoryEl.value = category;
     styleEl.value = template.style;
     promptEl.value = template.prompt;
     preparedPrompt = null;
     updatePromptDoctor();
-    preparePrompt();
+    await preparePrompt();
     promptEl.focus();
   });
 });
@@ -372,40 +257,66 @@ document.querySelector("#copy-prompt").addEventListener("click", async () => {
   if (!prepared) return;
   try {
     await navigator.clipboard.writeText(prepared.finalPrompt);
-    document.querySelector("#copy-prompt").textContent = "Copied final prompt ✓";
-    setTimeout(() => { document.querySelector("#copy-prompt").textContent = "Copy Final English Prompt"; }, 1800);
+    document.querySelector("#copy-prompt").textContent = "Copied ✓";
   } catch {
     errorBox.textContent = "Clipboard access is unavailable. Select and copy the prompt from the preview box.";
     errorBox.classList.remove("hidden");
   }
 });
 
-promptEl.addEventListener("input", () => {
-  updatePromptDoctor();
-});
-promptEl.addEventListener("blur", () => preparePrompt());
-styleEl.addEventListener("change", () => {
+promptEl.addEventListener("input", updatePromptDoctor);
+promptEl.addEventListener("blur", preparePrompt);
+[styleEl, aspectEl, categoryEl, ageEl].forEach(element => element.addEventListener("change", () => {
   preparedPrompt = null;
   updatePromptDoctor();
   preparePrompt();
-});
-aspectEl.addEventListener("change", () => {
-  preparedPrompt = null;
-  updatePromptDoctor();
-  preparePrompt();
-});
+}));
 button.addEventListener("click", generate);
 document.querySelector("#new-image").addEventListener("click", () => {
   promptEl.focus();
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
-window.addEventListener("pagehide", () => {
-  if (currentUrl) URL.revokeObjectURL(currentUrl);
-});
-
-loadSavedCharacter();
+window.addEventListener("pagehide", () => { if (currentUrl) URL.revokeObjectURL(currentUrl); });
 updatePromptDoctor();
-if (promptEl.value.trim() && styleEl.value) preparePrompt();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
 }
+
+
+const workbookButton = document.querySelector("#create-workbook");
+if (workbookButton) {
+  workbookButton.addEventListener("click", () => {
+    const status = document.querySelector("#workbook-status");
+    const result = window.PrintableStudio?.create({
+      ageGroup: document.querySelector("#workbook-age").value,
+      paperSize: document.querySelector("#paper-size").value,
+      printStyle: document.querySelector("#print-style").value,
+      packType: document.querySelector("#pack-type").value
+    });
+    if (!result?.ok) {
+      status.textContent = result?.error || "The printable builder is unavailable. Refresh the page and try again.";
+      status.classList.add("workbook-error");
+      return;
+    }
+    status.classList.remove("workbook-error");
+    status.textContent = result.pageCount + " pages prepared: " + result.title + ". In the print dialog, choose Save as PDF or print on paper.";
+  });
+}
+
+
+// Unified platform shortcuts: select the relevant workbook pack and age before opening it.
+document.querySelectorAll("[data-hub-pack]").forEach(card => {
+  card.addEventListener("click", () => {
+    document.querySelector("#pack-type").value = card.dataset.hubPack;
+    document.querySelector("#workbook-age").value = card.dataset.hubAge;
+    document.querySelector("#workbook-studio").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+});
+document.querySelectorAll("[data-resource-pack]").forEach(card => {
+  card.addEventListener("click", () => {
+    document.querySelector("#pack-type").value = card.dataset.resourcePack;
+    document.querySelector("#workbook-age").value = card.dataset.resourceAge;
+    document.querySelectorAll("[data-resource-pack]").forEach(item => item.classList.toggle("selected", item === card));
+    document.querySelector("#workbook-studio").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+});
