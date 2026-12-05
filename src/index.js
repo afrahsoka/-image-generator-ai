@@ -129,7 +129,6 @@ async function applyRateLimit(request, env) {
 }
 
 async function preparePrompt(request, env) {
-  if (!env.AI) return json({ error: "The AI service is not connected." }, 503);
   let body;
   try {
     body = await request.json();
