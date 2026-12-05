@@ -89,9 +89,9 @@
       else a.push("Addition & Subtraction: 19, 29, 14, 23, 20. Place Value: 24 = 2 tens/4 ones; 31 = 3/1; 46 = 4/6; 58 = 5/8.");
     }
     if(type==="complete"||type==="logic"){
-      if(age==="2-3") a.push("Match the Shapes: circle; triangle. Patterns: circle; square; then circle.");
+      if(age==="2-3") a.push("Match the Shapes: circle; triangle. Patterns: first sequence continues with circle; second sequence continues with circle.");
       else if(age==="4-5") a.push("Patterns: 1) circle; 2) circle; 3) A. Shape examples may vary.");
-      else a.push("Pattern Rules: 1) 10, 12; add 2. 2) red, blue; repeat red-blue-blue. 3) circle; repeat triangle-square-circle. Sorting: triangle has 3 sides; square has 4 equal sides.");
+      else a.push("Pattern Rules: 1) 10, 12; add 2. 2) red, blue; repeat red-blue-blue. 3) circle; repeat triangle-square-circle. Sorting: triangle has 3 sides; square has 4 equal sides; a square has 4 equal sides.");
     }
     if(type==="complete"||type==="nature") a.push("Plant Observation: answers depend on the observed plant. Plant Parts & Needs: roots take in water; leaves use sunlight; plants need water and light.");
     if(type==="complete"||type==="motor") a.push("Pencil Control and Trace, Draw & Control: open-ended motor practice. Review controlled movement and effort, not artistic accuracy.");
