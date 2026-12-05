@@ -31,9 +31,9 @@
       </section>
 
       <section class="platform-hub" id="learning-hub" aria-label="Learning areas">
-        <a class="hub-card" href="#workbook-studio"><span class="hub-icon">✎</span><b>Preschool & Kindergarten</b><small>Early literacy, numbers, shapes and fine-motor practice</small><span class="hub-cta">Explore workbooks →</span></a>
-        <a class="hub-card" href="#workbook-studio"><span class="hub-icon">▦</span><b>Primary Learning</b><small>Reading, maths, logic and age-adjusted practice</small><span class="hub-cta">Explore workbooks →</span></a>
-        <a class="hub-card" href="#workbook-studio"><span class="hub-icon">▤</span><b>Teacher Resources</b><small>Multi-page packs, teaching guidance and answer keys</small><span class="hub-cta">Open resources →</span></a>
+        <a class="hub-card" href="#workbook-studio" data-hub-pack="complete" data-hub-age="4-5"><span class="hub-icon">✎</span><b>Preschool & Kindergarten</b><small>Early literacy, numbers, shapes and fine-motor practice</small><span class="hub-cta">Explore workbooks →</span></a>
+        <a class="hub-card" href="#workbook-studio" data-hub-pack="complete" data-hub-age="6-8"><span class="hub-icon">▦</span><b>Primary Learning</b><small>Reading, maths, logic and age-adjusted practice</small><span class="hub-cta">Explore workbooks →</span></a>
+        <a class="hub-card" href="#workbook-studio" data-hub-pack="complete" data-hub-age="4-5"><span class="hub-icon">▤</span><b>Teacher Resources</b><small>Multi-page packs, teaching guidance and answer keys</small><span class="hub-cta">Open resources →</span></a>
         <a class="hub-card" href="#image-studio"><span class="hub-icon">✦</span><b>Visual Learning Studio</b><small>Create learning visuals from objects, plants and shapes</small><span class="hub-cta">Open image studio →</span></a>
       </section>
 
@@ -160,6 +160,17 @@
           <div><label class="field-label" for="paper-size">Paper size</label><select id="paper-size"><option value="A4">A4</option><option value="US Letter">US Letter</option></select></div>
         </div>
         <p class="option-note">Uses the age group selected above. The workbook is generated in your browser; no image-generation request or paid service is used.</p>
+        <div class="resource-library" aria-labelledby="resource-library-title">
+          <div class="resource-library-heading"><div><span class="section-hint">BROWSE BY SUBJECT</span><h3 id="resource-library-title">Printable Resource Library</h3></div><p>Choose a subject to load its workbook pack and age level.</p></div>
+          <div class="resource-grid">
+            <button type="button" class="resource-card" data-resource-pack="literacy" data-resource-age="4-5"><span>ABC</span><b>Literacy & Phonics</b><small>Letter formation, beginning sounds and word building</small></button>
+            <button type="button" class="resource-card" data-resource-pack="math" data-resource-age="6-8"><span>123</span><b>Maths Practice</b><small>Counting, operations and place value</small></button>
+            <button type="button" class="resource-card" data-resource-pack="logic" data-resource-age="4-5"><span>◇</span><b>Logic & Patterns</b><small>Shape recognition, sequences and sorting</small></button>
+            <button type="button" class="resource-card" data-resource-pack="motor" data-resource-age="2-3"><span>〰</span><b>Fine Motor Skills</b><small>Tracing paths, pencil control and drawing</small></button>
+            <button type="button" class="resource-card" data-resource-pack="nature" data-resource-age="4-5"><span>❀</span><b>Plants & Nature</b><small>Observation, plant parts and simple science</small></button>
+            <button type="button" class="resource-card" data-resource-pack="complete" data-resource-age="6-8"><span>▤</span><b>Complete Learning Pack</b><small>A multi-subject practice bundle with guidance</small></button>
+          </div>
+        </div>
         <button id="create-workbook" class="generate-btn" type="button"><span class="spark">▤</span><span>Create Printable Workbook</span><span class="arrow">→</span></button>
         <p id="workbook-status" class="workbook-status" role="status" aria-live="polite">A print-ready document will open in a new tab. Choose “Save as PDF” in your browser’s print dialog.</p>
       </section>
