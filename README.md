@@ -1,6 +1,6 @@
-# Image Generator AI
+# TutuBerry Learning Studio
 
-An English-only, mobile-first, installable educational image studio for creating learning visuals from non-living subjects.
+An English-only, mobile-first educational learning platform that brings preschool, kindergarten, primary practice resources, teacher guidance, printable workbooks, and a non-living-subject visual generator into one interface. The Image Generator remains an individual tool inside the wider platform.
 
 ## Educational studios
 - Alphabet Studio
@@ -58,3 +58,7 @@ The browser-based Printable Workbook Studio creates original, multi-page activit
 Each pack includes a cover, teacher/parent guide, age-adjusted activity pages, and an answer/review key. The document opens in a new browser tab; use the browser print dialog and select **Save as PDF** or print on paper. Fine-motor pages use simple tracing paths and shape practice. Open-ended drawing, tracing and plant-observation tasks are assessed through adult observation rather than fixed answers.
 
 These are original practice templates, not a complete accredited curriculum or standardized assessment. Adult review is recommended before classroom distribution. The browser print-to-PDF workflow has not yet been verified on every mobile browser; pop-up permission may be required.
+
+
+## Unified platform interface
+The home screen now presents four connected learning areas: Preschool & Kindergarten, Primary Learning, Teacher Resources, and Visual Learning Studio. The workbook builder and image generator remain separate tools within one shared navigation and visual system. The learning-area cards currently route to the existing workbook or image studio; dedicated subject libraries and curriculum maps are future development work, not yet implemented.
