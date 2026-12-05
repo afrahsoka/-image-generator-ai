@@ -1,4 +1,4 @@
-const CACHE = "image-generator-ai-v14";
+const CACHE = "image-generator-ai-v15";
 const APP_FILES = ["/", "/index.html", "/style.css", "/app.js", "/printable-studio.js", "/manifest.webmanifest", "/icon.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(APP_FILES)));
