@@ -62,3 +62,12 @@ These are original practice templates, not a complete accredited curriculum or s
 
 ## Unified platform interface
 The home screen now presents four connected learning areas: Preschool & Kindergarten, Primary Learning, Teacher Resources, and Visual Learning Studio. The workbook builder and image generator remain separate tools within one shared navigation and visual system. The learning-area cards currently route to the existing workbook or image studio; dedicated subject libraries and curriculum maps are future development work, not yet implemented.
+
+
+## Unified TutuBerry Learning Studio experience
+- Home navigation groups Preschool & Kindergarten, Primary Learning, Teacher Resources, and the Visual Learning Studio in one responsive interface.
+- Subject shortcuts load the matching workbook pack and age level: Literacy & Phonics, Maths, Logic & Patterns, Fine Motor Skills, Plants & Nature, and Complete Learning Pack.
+- Workbook age is selected independently from the image generator age setting.
+- Printable output supports A4 and US Letter, with Soft Color and Ink-Friendly Black & White styles.
+- The printable builder still opens a browser print window. On mobile, users must allow pop-ups and select Save as PDF in the print dialog.
+- The current subject library routes to the existing six original practice packs; it is not yet a full curriculum-mapped lesson catalogue.
