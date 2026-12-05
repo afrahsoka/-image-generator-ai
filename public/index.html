@@ -141,6 +141,20 @@
         </div>
       </section>
 
+
+      <section class="printable-studio" aria-labelledby="printable-title">
+        <div class="printable-heading">
+          <div><span class="section-hint">NEW · CLASSROOM & HOMESCHOOL</span><h2 id="printable-title">Printable Workbook Studio</h2><p>Create original multi-page practice packs with teacher guidance and an answer key.</p></div>
+        </div>
+        <div class="printable-options">
+          <div><label class="field-label" for="pack-type">Workbook pack</label><select id="pack-type"><option value="complete">Complete Early Learning Pack</option><option value="literacy">Early Literacy &amp; Phonics</option><option value="math">Early Math</option><option value="logic">Shapes &amp; Thinking Skills</option><option value="nature">Plants &amp; Nature Observation</option></select></div>
+          <div><label class="field-label" for="paper-size">Paper size</label><select id="paper-size"><option value="A4">A4</option><option value="US Letter">US Letter</option></select></div>
+        </div>
+        <p class="option-note">Uses the age group selected above. The workbook is generated in your browser; no image-generation request or paid service is used.</p>
+        <button id="create-workbook" class="generate-btn" type="button"><span class="spark">▤</span><span>Create Printable Workbook</span><span class="arrow">→</span></button>
+        <p id="workbook-status" class="workbook-status" role="status" aria-live="polite">A print-ready document will open in a new tab. Choose “Save as PDF” in your browser’s print dialog.</p>
+      </section>
+
       <section class="tips">
         <div class="tip-icon">✦</div>
         <div><b>Important image review</b><p>Prompt checks and model instructions reduce unwanted results but cannot guarantee that every generated image will follow the subject policy. Review each image before using it.</p></div>
@@ -148,6 +162,7 @@
     </main>
     <footer><span>IMAGE GENERATOR AI</span><span>Made for learning creativity</span></footer>
   </div>
+  <script src="/printable-studio.js" defer></script>
   <script src="/app.js" defer></script>
 </body>
 </html>
