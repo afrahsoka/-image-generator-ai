@@ -288,7 +288,7 @@ if (workbookButton) {
   workbookButton.addEventListener("click", () => {
     const status = document.querySelector("#workbook-status");
     const result = window.PrintableStudio?.create({
-      ageGroup: ageEl.value,
+      ageGroup: document.querySelector("#workbook-age").value,
       paperSize: document.querySelector("#paper-size").value,
       printStyle: document.querySelector("#print-style").value,
       packType: document.querySelector("#pack-type").value
@@ -308,16 +308,14 @@ if (workbookButton) {
 document.querySelectorAll("[data-hub-pack]").forEach(card => {
   card.addEventListener("click", () => {
     document.querySelector("#pack-type").value = card.dataset.hubPack;
-    ageEl.value = card.dataset.hubAge;
-    ageEl.dispatchEvent(new Event("change", { bubbles: true }));
+    document.querySelector("#workbook-age").value = card.dataset.hubAge;
     document.querySelector("#workbook-studio").scrollIntoView({ behavior: "smooth", block: "start" });
   });
 });
 document.querySelectorAll("[data-resource-pack]").forEach(card => {
   card.addEventListener("click", () => {
     document.querySelector("#pack-type").value = card.dataset.resourcePack;
-    ageEl.value = card.dataset.resourceAge;
-    ageEl.dispatchEvent(new Event("change", { bubbles: true }));
+    document.querySelector("#workbook-age").value = card.dataset.resourceAge;
     document.querySelectorAll("[data-resource-pack]").forEach(item => item.classList.toggle("selected", item === card));
     document.querySelector("#workbook-studio").scrollIntoView({ behavior: "smooth", block: "start" });
   });
