@@ -53,13 +53,8 @@ Run `npm run deploy` only after reviewing the changes and confirming the intende
 
 
 ## Printable Workbook Studio
-The browser-based Printable Workbook Studio creates original, text-and-shape-based multi-page activity packs without calling the image model. Available packs:
-- Complete Early Learning Pack
-- Early Literacy & Phonics
-- Early Math
-- Shapes & Thinking Skills
-- Plants & Nature Observation
+The browser-based Printable Workbook Studio creates original, multi-page activity packs without calling the image model or a paid PDF service. Choose one of six packs: Complete Early Learning, Early Literacy & Phonics, Early Math, Logic & Patterns, Fine Motor Skills, or Plants & Nature Observation. Choose ages 2–3, 4–5, or 6–8 and A4 or US Letter. The selected age group changes the activity type and difficulty; examples include adult-guided matching and oral counting for ages 2–3, letter formation and early addition for ages 4–5, and CVC reading, comprehension, place value and pattern rules for ages 6–8.
 
-Each pack includes a cover, teacher/parent guide, relevant practice activities, and an answer key. Choose A4 or US Letter. The generated document opens in a new browser tab; use the browser print dialog and select **Save as PDF** or print on paper. This print-to-PDF workflow uses the browser and does not upload workbook content or require a paid PDF service.
+Each pack includes a cover, teacher/parent guide, age-adjusted activity pages, and an answer/review key. The document opens in a new browser tab; use the browser print dialog and select **Save as PDF** or print on paper. Fine-motor pages use simple tracing paths and shape practice. Open-ended drawing, tracing and plant-observation tasks are assessed through adult observation rather than fixed answers.
 
-The first version uses original, deterministic activity templates. It is not yet a full curriculum-aligned worksheet authoring engine; review age suitability and answer keys before classroom distribution. The image generator remains separate and can still be used to create non-living visual assets for future workbook editions.
+These are original practice templates, not a complete accredited curriculum or standardized assessment. Adult review is recommended before classroom distribution. The browser print-to-PDF workflow has not yet been verified on every mobile browser; pop-up permission may be required.
