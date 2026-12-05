@@ -290,6 +290,7 @@ if (workbookButton) {
     const result = window.PrintableStudio?.create({
       ageGroup: ageEl.value,
       paperSize: document.querySelector("#paper-size").value,
+      printStyle: document.querySelector("#print-style").value,
       packType: document.querySelector("#pack-type").value
     });
     if (!result?.ok) {
