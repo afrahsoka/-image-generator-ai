@@ -135,6 +135,10 @@ async function preparePrompt() {
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Could not prepare the prompt.");
+    if (key !== getPromptKey()) {
+      statusEl.textContent = "Your settings changed while the prompt was being checked. Generate again to prepare the latest version.";
+      return null;
+    }
     preparedPrompt = { ...data, key };
     renderPromptPreview(preparedPrompt);
     statusEl.textContent = "Prompt checked. Review the final version below.";
