@@ -4,104 +4,122 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#fff8f4">
-  <meta name="description" content="Image Generator AI — Create beautiful images with AI.">
+  <meta name="description" content="Image Generator AI — an educational image studio for non-living subjects, plants, shapes, and learning materials.">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/style.css">
-  <title>Image Generator AI</title>
+  <title>TutuBerry Learning Studio</title>
 </head>
 <body>
   <div class="app-shell">
     <header class="topbar">
-      <a class="brand" href="/" aria-label="Image Generator AI">
+      <a class="brand" href="#home" aria-label="TutuBerry Learning Studio">
         <span class="brand-mark">✦</span>
-        <span><b>Image Generator</b><small>AI STUDIO</small></span>
+        <span><b>TutuBerry</b><small>LEARNING STUDIO</small></span>
       </a>
-      <span class="status"><i></i> Creative Studio</span>
+      <nav class="main-nav" aria-label="Main navigation"><a href="#home">Home</a><a href="#learning-hub">Learning Areas</a><a href="#image-studio">Image Studio</a><a href="#workbook-studio">Workbook Studio</a></nav>
+      <span class="status"><i></i> Learning platform</span>
     </header>
 
     <main>
-      <section class="intro">
-        <div class="eyebrow">AI IMAGE GENERATION STUDIO</div>
-        <h1>Turn your ideas <span>into images</span></h1>
-        <p>Write your prompt in English, choose a style, and let AI create your image.</p>
+      <section class="intro platform-hero" id="home">
+        <div class="eyebrow">PRESCHOOL · KINDERGARTEN · PRIMARY</div>
+        <h1>One studio for <span>every learning day</span></h1>
+        <p>Explore printable activities, classroom resources, and visual learning tools in one place.</p>
+        <div class="hero-actions"><a class="hero-link primary" href="#workbook-studio">Create a Workbook</a><a class="hero-link" href="#image-studio">Explore Image Studio</a></div>
+        <p class="policy-note">This studio is for non-living subjects only. People, faces, animals, birds, fish, insects, mascots, and character-like figures are not allowed. Plants and flowers are welcome.</p>
       </section>
 
-      <section class="workspace">
+      <section class="platform-hub" id="learning-hub" aria-label="Learning areas">
+        <a class="hub-card" href="#workbook-studio" data-hub-pack="complete" data-hub-age="4-5"><span class="hub-icon">✎</span><b>Preschool & Kindergarten</b><small>Early literacy, numbers, shapes and fine-motor practice</small><span class="hub-cta">Explore workbooks →</span></a>
+        <a class="hub-card" href="#workbook-studio" data-hub-pack="complete" data-hub-age="6-8"><span class="hub-icon">▦</span><b>Primary Learning</b><small>Reading, maths, logic and age-adjusted practice</small><span class="hub-cta">Explore workbooks →</span></a>
+        <a class="hub-card" href="#workbook-studio" data-hub-pack="complete" data-hub-age="4-5"><span class="hub-icon">▤</span><b>Teacher Resources</b><small>Multi-page packs, teaching guidance and answer keys</small><span class="hub-cta">Open resources →</span></a>
+        <a class="hub-card" href="#image-studio"><span class="hub-icon">✦</span><b>Visual Learning Studio</b><small>Create learning visuals from objects, plants and shapes</small><span class="hub-cta">Open image studio →</span></a>
+      </section>
+
+      <section class="workspace" id="image-studio">
         <div class="controls">
+          <div class="section-title"><span>1. Choose a learning studio</span><span class="section-hint">8 categories</span></div>
+          <div class="category-grid">
+            <button type="button" class="template-chip" data-category="alphabet"><b>Alphabet Studio</b><small>Letters and early literacy</small></button>
+            <button type="button" class="template-chip" data-category="numbers"><b>Numbers Studio</b><small>Numerals and counting objects</small></button>
+            <button type="button" class="template-chip" data-category="colors"><b>Colors Studio</b><small>Color groups and palettes</small></button>
+            <button type="button" class="template-chip" data-category="shapes"><b>Shapes Studio</b><small>Geometric learning</small></button>
+            <button type="button" class="template-chip" data-category="nature"><b>Nature &amp; Plants</b><small>Flowers, leaves, and trees</small></button>
+            <button type="button" class="template-chip" data-category="objects"><b>Objects &amp; Everyday Life</b><small>School and home objects</small></button>
+            <button type="button" class="template-chip" data-category="patterns"><b>Patterns &amp; Art</b><small>Decorative and abstract art</small></button>
+            <button type="button" class="template-chip" data-category="worksheets"><b>Worksheet Studio</b><small>Printable learning pages</small></button>
+          </div>
+
           <div class="options-grid">
             <div>
-              <label class="field-label" for="style">1. Choose one visual style</label>
-              <select id="style" required>
-                <option value="" selected disabled>Choose a style</option>
-                <option value="3d">🔒 3D — Dimensional Render</option>
-                <option value="2d">🔒 2D — Flat Illustration</option>
-                <option value="realistic">🔒 Realistic — Photography</option>
-                <option value="watercolor">🔒 Watercolor</option>
-                <option value="anime">🔒 Anime</option>
-                <option value="product">🔒 Product Photography</option>
+              <label class="field-label" for="category">Learning category</label>
+              <select id="category">
+                <option value="alphabet">Alphabet Studio</option>
+                <option value="numbers">Numbers Studio</option>
+                <option value="colors">Colors Studio</option>
+                <option value="shapes">Shapes Studio</option>
+                <option value="nature">Nature &amp; Plants</option>
+                <option value="objects" selected>Objects &amp; Everyday Life</option>
+                <option value="patterns">Patterns &amp; Art</option>
+                <option value="worksheets">Worksheet Studio</option>
               </select>
-              <p class="lock-note" id="style-lock-note">🔒 Your selected style stays consistent for this image.</p>
             </div>
             <div>
-              <label class="field-label" for="aspect">Image dimensions</label>
+              <label class="field-label" for="age">Age group</label>
+              <select id="age">
+                <option value="2-3">Ages 2–3</option>
+                <option value="4-5" selected>Ages 4–5</option>
+                <option value="6-8">Ages 6–8</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="style">Visual style</label>
+              <select id="style" required>
+                <option value="3d" selected>Premium 3D Objects</option>
+                <option value="2d">Flat 2D Vector</option>
+                <option value="realistic">Realistic Photography</option>
+                <option value="watercolor">Watercolor Nature</option>
+                <option value="anime">Anime-inspired 2D (objects only)</option>
+                <option value="product">Product Photography</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="aspect">Image ratio</label>
               <select id="aspect">
                 <option value="1:1">Square 1:1 — Posts and PDFs</option>
                 <option value="9:16">Vertical 9:16 — Reels and Stories</option>
                 <option value="16:9">Landscape 16:9 — YouTube</option>
-                <option value="3:4">Portrait 3:4 — Pages and Posters</option>
+                <option value="3:4">Portrait 3:4 — Worksheets and posters</option>
               </select>
             </div>
           </div>
-          <p class="option-note">Aspect ratio guides composition. The original model output is displayed without blur, padding, or cropping.</p>
+          <p class="option-note">The selected age group guides visual simplicity. Aspect ratio guides composition; it does not guarantee exact pixel dimensions.</p>
 
-          <div class="character-lock-card">
-            <div class="section-title"><span>2. Character Lock</span><span class="section-hint">Optional</span></div>
-            <div class="character-lock-row">
-              <div id="character-thumb" class="character-thumb"><span>♡</span></div>
-              <div class="character-info"><b id="character-status">No saved character</b><small id="character-description">Upload a reference image to save it on this device.</small></div>
-              <label class="upload-character-btn" for="character-upload">Upload Image</label>
-              <input id="character-upload" type="file" accept="image/*" hidden>
-            </div>
-            <button id="unlock-character" class="text-btn hidden" type="button">Unlock Character</button>
-            <p class="micro-note">The image is stored locally on this device. Important: the current image model is text-only and does not use the uploaded image as a visual reference. Character Lock adds stronger consistency instructions to the text prompt, but cannot guarantee an identical character.</p>
-          </div>
-
-          <div class="section-title prompt-section-title"><span>3. Describe your image</span><span class="section-hint">English only</span></div>
-          <div class="library-wrap">
-            <div class="section-title small-title"><span>Ready Prompts for Kids</span></div>
-            <div class="prompt-library">
-              <button type="button" class="prompt-chip" data-template="baby-fox">Baby Fox</button>
-              <button type="button" class="prompt-chip" data-template="white-rabbit">White Rabbit</button>
-              <button type="button" class="prompt-chip" data-template="tall-girl">Tall Girl</button>
-              <button type="button" class="prompt-chip" data-template="miss-berry">Miss Berry</button>
-              <button type="button" class="prompt-chip" data-template="villa">Villa</button>
-              <button type="button" class="prompt-chip" data-template="flower-garden">Flower Garden</button>
-            </div>
-          </div>
+          <div class="section-title prompt-section-title"><span>2. Describe your image</span><span class="section-hint">English only</span></div>
           <label class="field-label" for="prompt">Image description</label>
-          <textarea id="prompt" maxlength="3000" placeholder="English only: A tiny orange fox sitting beside a red mushroom in a magical forest..." rows="5"></textarea>
-          <div class="field-foot"><span>Prompt Doctor checks your description before generation.</span><span id="char-count">0 / 3000</span></div>
+          <textarea id="prompt" maxlength="3000" placeholder="Example: A neat still-life arrangement of school supplies on a pastel desk, soft daylight, clean background..." rows="5"></textarea>
+          <div class="field-foot"><span>Prompt Doctor checks the description before generation.</span><span id="char-count">0 / 3000</span></div>
           <div id="doctor-warnings" class="doctor-warnings" aria-live="polite"></div>
 
           <div class="fixed-prompt-card">
-            <div class="section-title"><span>4. Prompt Preview</span><span class="section-hint">Review before generating</span></div>
+            <div class="section-title"><span>3. Prompt Preview</span><span class="section-hint">Review before generating</span></div>
             <div class="prompt-preview-card">
               <b>Original Prompt</b>
-              <pre id="original-prompt" dir="auto">Your original English prompt will appear here.</pre>
+              <pre id="original-prompt">Your original prompt will appear here.</pre>
             </div>
             <div class="prompt-preview-card final-preview-card">
-              <b>Final English Prompt Sent to the Image Model</b>
-              <pre id="fixed-prompt">Choose a style and enter an English prompt to preview the final prompt.</pre>
+              <b>Final Prompt Sent to the Image Model</b>
+              <pre id="fixed-prompt">Choose a category, style, and prompt to preview the final prompt.</pre>
             </div>
-            <p id="translation-status" class="translation-status" aria-live="polite">English only. Your final prompt will be prepared automatically.</p>
-            <button id="copy-prompt" class="secondary-btn copy-prompt-btn" type="button">Copy Final English Prompt</button>
+            <p id="prompt-status" class="translation-status" aria-live="polite">English prompts only. Your final prompt will be prepared automatically.</p>
+            <button id="copy-prompt" class="secondary-btn copy-prompt-btn" type="button">Copy Final Prompt</button>
           </div>
 
           <button id="generate" class="generate-btn" disabled>
             <span class="spark">✦</span><span id="button-label">Generate Image</span><span class="arrow">→</span>
           </button>
-          <p class="privacy-note">English prompts only. Your description is sent to the AI service for processing. Do not include personal information.</p>
+          <p class="privacy-note">Your description is sent to the AI service for processing. Do not include personal information.</p>
         </div>
 
         <div class="preview-panel">
@@ -112,19 +130,19 @@
               <div class="art-center">✧</div>
             </div>
             <strong id="preview-title">Your image will appear here</strong>
-            <p id="preview-hint">Enter a prompt, then select Generate Image.</p>
+            <p id="preview-hint">Choose a learning studio, enter a prompt, then generate.</p>
             <div id="loader" class="loader hidden"><span></span><span></span><span></span></div>
           </div>
           <div id="result-actions" class="result-actions hidden">
-            <a id="download" class="download-btn" download="image-generator-ai.jpg">Download Image ↓</a>
+            <a id="download" class="download-btn" download="image-generator-ai.png">Download Image ↓</a>
             <button id="new-image" class="secondary-btn" type="button">Create Another Image</button>
           </div>
           <section id="quality-card" class="quality-card hidden">
-            <div class="section-title"><span>5. Prompt Quality Score</span><span class="section-hint">Estimated · Not image analysis</span></div>
+            <div class="section-title"><span>4. Prompt Quality Estimate</span><span class="section-hint">Text-based · Not image analysis</span></div>
             <div class="quality-grid">
-              <div><b id="anatomy-score">—/10</b><small>Anatomy Clarity</small></div>
+              <div><b id="composition-score">—/10</b><small>Composition Clarity</small></div>
               <div><b id="lighting-score">—/10</b><small>Lighting Detail</small></div>
-              <div><b id="style-score">—</b><small>Style Consistency</small></div>
+              <div><b id="material-score">—/10</b><small>Material &amp; Style Consistency</small></div>
             </div>
             <p id="improvement-tip" class="improvement-tip"></p>
           </section>
@@ -132,13 +150,41 @@
         </div>
       </section>
 
+
+      <section class="printable-studio" id="workbook-studio" aria-labelledby="printable-title">
+        <div class="printable-heading">
+          <div><span class="section-hint">NEW · CLASSROOM & HOMESCHOOL</span><h2 id="printable-title">Printable Workbook Studio</h2><p>Create original multi-page practice packs with teacher guidance and an answer key.</p></div>
+        </div>
+        <div class="printable-options">
+          <div><label class="field-label" for="workbook-age">Learner age</label><select id="workbook-age"><option value="2-3">Ages 2–3 · Early preschool</option><option value="4-5" selected>Ages 4–5 · Preschool</option><option value="6-8">Ages 6–8 · Primary</option></select></div>
+          <div><label class="field-label" for="pack-type">Workbook pack</label><select id="pack-type"><option value="complete">Complete Early Learning Pack</option><option value="literacy">Early Literacy &amp; Phonics</option><option value="math">Early Math</option><option value="logic">Logic, Shapes &amp; Patterns</option><option value="motor">Fine Motor Skills</option><option value="nature">Plants &amp; Nature Observation</option></select></div>
+          <div><label class="field-label" for="paper-size">Paper size</label><select id="paper-size"><option value="A4">A4</option><option value="US Letter">US Letter</option></select></div>
+          <div><label class="field-label" for="print-style">Print style</label><select id="print-style"><option value="color">Soft color</option><option value="ink">Ink-friendly black & white</option></select></div>
+        </div>
+        <p class="option-note">Choose the learner age, workbook pack and print style. The workbook is generated in your browser; no image-generation request or paid service is used.</p>
+        <div class="resource-library" aria-labelledby="resource-library-title">
+          <div class="resource-library-heading"><div><span class="section-hint">BROWSE BY SUBJECT</span><h3 id="resource-library-title">Printable Resource Library</h3></div><p>Choose a subject to load its workbook pack and age level.</p></div>
+          <div class="resource-grid">
+            <button type="button" class="resource-card" data-resource-pack="literacy" data-resource-age="4-5"><span>ABC</span><b>Literacy & Phonics</b><small>Letter formation, beginning sounds and word building</small></button>
+            <button type="button" class="resource-card" data-resource-pack="math" data-resource-age="6-8"><span>123</span><b>Maths Practice</b><small>Counting, operations and place value</small></button>
+            <button type="button" class="resource-card" data-resource-pack="logic" data-resource-age="4-5"><span>◇</span><b>Logic & Patterns</b><small>Shape recognition, sequences and sorting</small></button>
+            <button type="button" class="resource-card" data-resource-pack="motor" data-resource-age="2-3"><span>〰</span><b>Fine Motor Skills</b><small>Tracing paths, pencil control and drawing</small></button>
+            <button type="button" class="resource-card" data-resource-pack="nature" data-resource-age="4-5"><span>❀</span><b>Plants & Nature</b><small>Observation, plant parts and simple science</small></button>
+            <button type="button" class="resource-card" data-resource-pack="complete" data-resource-age="6-8"><span>▤</span><b>Complete Learning Pack</b><small>A multi-subject practice bundle with guidance</small></button>
+          </div>
+        </div>
+        <button id="create-workbook" class="generate-btn" type="button"><span class="spark">▤</span><span>Create Printable Workbook</span><span class="arrow">→</span></button>
+        <p id="workbook-status" class="workbook-status" role="status" aria-live="polite">A print-ready document will open in a new tab. Choose “Save as PDF” in your browser’s print dialog.</p>
+      </section>
+
       <section class="tips">
         <div class="tip-icon">✦</div>
-        <div><b>Tip for better results</b><p>Describe the subject, setting, lighting, colors, and camera angle.</p></div>
+        <div><b>Important image review</b><p>Prompt checks and model instructions reduce unwanted results but cannot guarantee that every generated image will follow the subject policy. Review each image before using it.</p></div>
       </section>
     </main>
-    <footer><span>IMAGE GENERATOR AI</span><span>Made for creativity</span></footer>
+    <footer><span>TUTUBERRY LEARNING STUDIO</span><span>Resources for early years and primary learning</span></footer>
   </div>
+  <script src="/printable-studio.js" defer></script>
   <script src="/app.js" defer></script>
 </body>
 </html>
