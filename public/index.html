@@ -8,27 +8,36 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/style.css">
-  <title>Image Generator AI</title>
+  <title>TutuBerry Learning Studio</title>
 </head>
 <body>
   <div class="app-shell">
     <header class="topbar">
-      <a class="brand" href="/" aria-label="Image Generator AI">
+      <a class="brand" href="#home" aria-label="TutuBerry Learning Studio">
         <span class="brand-mark">✦</span>
-        <span><b>Image Generator</b><small>AI STUDIO</small></span>
+        <span><b>TutuBerry</b><small>LEARNING STUDIO</small></span>
       </a>
-      <span class="status"><i></i> Kids Educational Studio</span>
+      <nav class="main-nav" aria-label="Main navigation"><a href="#home">Home</a><a href="#learning-hub">Learning Areas</a><a href="#image-studio">Image Studio</a><a href="#workbook-studio">Workbook Studio</a></nav>
+      <span class="status"><i></i> Learning platform</span>
     </header>
 
     <main>
-      <section class="intro">
-        <div class="eyebrow">KIDS EDUCATIONAL IMAGE STUDIO</div>
-        <h1>Make learning <span>visual</span></h1>
-        <p>Create educational images with objects, plants, shapes, colors, and patterns.</p>
+      <section class="intro platform-hero" id="home">
+        <div class="eyebrow">PRESCHOOL · KINDERGARTEN · PRIMARY</div>
+        <h1>One studio for <span>every learning day</span></h1>
+        <p>Explore printable activities, classroom resources, and visual learning tools in one place.</p>
+        <div class="hero-actions"><a class="hero-link primary" href="#workbook-studio">Create a Workbook</a><a class="hero-link" href="#image-studio">Explore Image Studio</a></div>
         <p class="policy-note">This studio is for non-living subjects only. People, faces, animals, birds, fish, insects, mascots, and character-like figures are not allowed. Plants and flowers are welcome.</p>
       </section>
 
-      <section class="workspace">
+      <section class="platform-hub" id="learning-hub" aria-label="Learning areas">
+        <a class="hub-card" href="#workbook-studio"><span class="hub-icon">✎</span><b>Preschool & Kindergarten</b><small>Early literacy, numbers, shapes and fine-motor practice</small><span class="hub-cta">Explore workbooks →</span></a>
+        <a class="hub-card" href="#workbook-studio"><span class="hub-icon">▦</span><b>Primary Learning</b><small>Reading, maths, logic and age-adjusted practice</small><span class="hub-cta">Explore workbooks →</span></a>
+        <a class="hub-card" href="#workbook-studio"><span class="hub-icon">▤</span><b>Teacher Resources</b><small>Multi-page packs, teaching guidance and answer keys</small><span class="hub-cta">Open resources →</span></a>
+        <a class="hub-card" href="#image-studio"><span class="hub-icon">✦</span><b>Visual Learning Studio</b><small>Create learning visuals from objects, plants and shapes</small><span class="hub-cta">Open image studio →</span></a>
+      </section>
+
+      <section class="workspace" id="image-studio">
         <div class="controls">
           <div class="section-title"><span>1. Choose a learning studio</span><span class="section-hint">8 categories</span></div>
           <div class="category-grid">
@@ -142,7 +151,7 @@
       </section>
 
 
-      <section class="printable-studio" aria-labelledby="printable-title">
+      <section class="printable-studio" id="workbook-studio" aria-labelledby="printable-title">
         <div class="printable-heading">
           <div><span class="section-hint">NEW · CLASSROOM & HOMESCHOOL</span><h2 id="printable-title">Printable Workbook Studio</h2><p>Create original multi-page practice packs with teacher guidance and an answer key.</p></div>
         </div>
@@ -160,7 +169,7 @@
         <div><b>Important image review</b><p>Prompt checks and model instructions reduce unwanted results but cannot guarantee that every generated image will follow the subject policy. Review each image before using it.</p></div>
       </section>
     </main>
-    <footer><span>IMAGE GENERATOR AI</span><span>Made for learning creativity</span></footer>
+    <footer><span>TUTUBERRY LEARNING STUDIO</span><span>Resources for early years and primary learning</span></footer>
   </div>
   <script src="/printable-studio.js" defer></script>
   <script src="/app.js" defer></script>
