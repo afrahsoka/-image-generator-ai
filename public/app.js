@@ -301,3 +301,23 @@ if (workbookButton) {
     status.textContent = result.pageCount + " pages prepared: " + result.title + ". In the print dialog, choose Save as PDF or print on paper.";
   });
 }
+
+
+// Unified platform shortcuts: select the relevant workbook pack and age before opening it.
+document.querySelectorAll("[data-hub-pack]").forEach(card => {
+  card.addEventListener("click", () => {
+    document.querySelector("#pack-type").value = card.dataset.hubPack;
+    ageEl.value = card.dataset.hubAge;
+    ageEl.dispatchEvent(new Event("change", { bubbles: true }));
+    document.querySelector("#workbook-studio").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+});
+document.querySelectorAll("[data-resource-pack]").forEach(card => {
+  card.addEventListener("click", () => {
+    document.querySelector("#pack-type").value = card.dataset.resourcePack;
+    ageEl.value = card.dataset.resourceAge;
+    ageEl.dispatchEvent(new Event("change", { bubbles: true }));
+    document.querySelectorAll("[data-resource-pack]").forEach(item => item.classList.toggle("selected", item === card));
+    document.querySelector("#workbook-studio").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+});
