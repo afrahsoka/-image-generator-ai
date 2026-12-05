@@ -21,6 +21,36 @@ let currentUrl = null;
 let preparedPrompt = null;
 let preparing = false;
 
+const STYLE_LABELS = {
+  "3d": "Premium 3D Objects",
+  "2d": "Flat 2D Vector",
+  realistic: "Realistic Photography",
+  watercolor: "Watercolor Nature",
+  anime: "Anime-inspired 2D",
+  product: "Product Photography"
+};
+
+const TEMPLATES = {
+  alphabet: { style: "3d", prompt: "A large letter A made from smooth pastel geometric blocks, displayed alone on a clean cream studio background." },
+  numbers: { style: "3d", prompt: "A large number 3 beside three simple wooden counting cubes, neatly arranged on a pastel tabletop." },
+  colors: { style: "2d", prompt: "A clear educational palette of six distinct color swatches arranged in a balanced grid on a soft cream background." },
+  shapes: { style: "3d", prompt: "A neat collection of a sphere, cube, cone, and cylinder made from colorful matte material, evenly spaced on a plain background." },
+  nature: { style: "watercolor", prompt: "A botanical study of three simple flowers, green leaves, and stems on textured watercolor paper, with generous white space." },
+  objects: { style: "3d", prompt: "A neat still-life arrangement of school supplies including pencils, a ruler, an eraser, and a notebook on a pastel desk." },
+  patterns: { style: "2d", prompt: "A seamless decorative pattern made from repeating circles, triangles, curved lines, and balanced pastel colors." },
+  worksheets: { style: "2d", prompt: "A printable shape-matching worksheet with large empty geometric outlines, clear sections, and generous blank space for writing." }
+};
+
+function getPromptKey() {
+  return JSON.stringify({
+    prompt: promptEl.value.trim(),
+    style: styleEl.value,
+    aspect: aspectEl.value,
+    category: categoryEl.value,
+    age: ageEl.value
+  });
+}
+
 const FORBIDDEN = /\b(humans?|people|persons?|men|women|girls?|boys?|kids?|children|child|bab(?:y|ies)|infants?|faces?|portraits?|mascots?|puppets?|dolls?|figurines?|action figures?|characters?|creatures?|teachers?|educators?|students?|instructors?|parents?|adults?|animals?|mammals?|birds?|fish|fishes|insects?|butterflies|bees|ants|spiders|snakes|lizards|frogs|fox(?:es)?|rabbits?|bunnies|bears?|cats?|dogs?|horses?|deer|lions?|tigers?|elephants?|monkeys?|owls?|parrots?|ducks?|chickens?|cows?|sheep|goats?|pigs?|whales?|dolphins?|sharks?|turtles?|crabs?|octopuses?|dinosaurs?|unicorns?|dragons?|mermaids?|fairies?|elves?|centaurs?|monsters?|zombies?|ghosts?|pets?|wildlife)\b/i;
 function validatePrompt(prompt) {
   const audienceSafe = prompt
