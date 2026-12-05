@@ -1,7 +1,7 @@
 {
-  "name": "Image Generator AI",
-  "short_name": "Image AI",
-  "description": "Kids educational image studio for non-living objects, plants, shapes, and learning materials",
+  "name": "TutuBerry Learning Studio",
+  "short_name": "TutuBerry",
+  "description": "Preschool, kindergarten, primary learning resources, printable workbooks, and visual learning tools.",
   "lang": "en",
   "dir": "ltr",
   "start_url": "/",
@@ -10,6 +10,11 @@
   "background_color": "#fff8f4",
   "theme_color": "#fff8f4",
   "icons": [
-    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
   ]
 }
