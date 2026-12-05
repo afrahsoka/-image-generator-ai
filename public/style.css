@@ -81,10 +81,10 @@ footer span:first-child{font-size:9px;font-weight:800;letter-spacing:1.5px}
 .printable-studio{margin:18px 0 22px;padding:22px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(150deg,#fffefd,#fff5f3);box-shadow:0 10px 35px #8f4c5610}
 .printable-heading h2{font-size:22px;margin:6px 0;color:var(--text)}
 .printable-heading p{font-size:12px;line-height:1.6;color:var(--muted);margin:5px 0 14px}
-.printable-options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.printable-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .workbook-status{font-size:10px;line-height:1.6;color:#80696c;margin:10px 2px 0}
 .workbook-status.workbook-error{color:#a63d3a}
-@media(max-width:420px){.printable-studio{padding:16px}.printable-options{grid-template-columns:1fr}}
+@media(max-width:650px){.printable-options{grid-template-columns:1fr 1fr}}@media(max-width:420px){.printable-studio{padding:16px}.printable-options{grid-template-columns:1fr}}
 
 
 /* Unified learning platform navigation and home hub */
